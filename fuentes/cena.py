@@ -53,7 +53,7 @@ cuerpo = f"""<main>
       <h1 class="titulo">Cena de<br><em>fin de año</em></h1>
       <p class="anio">2026</p>
       <p class="fecha-grande">{FECHA_CORTA}</p>
-      <p class="invita">Cerramos un año de trabajo, compromiso y servicio. Queremos celebrarlo juntos, compartiendo la mesa con quienes hacen grande a la familia bomberil de la Provincia.</p>
+      <p class="invita">Cerramos un año de trabajo, compromiso y servicio. Queremos celebrarlo juntos, compartiendo la mesa con quienes hacen grande al Sistema.</p>
     </div>
   </section>
 
