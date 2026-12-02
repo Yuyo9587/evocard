@@ -18,3 +18,9 @@ Copia de respaldo del código con el que se generan las páginas. No hace falta 
 - Permite cargar letras propias (.ttf, .otf, .woff, .woff2 o el .zip tal cual se baja); quedan guardadas adentro de la invitación.
 - La contraseña es un "no pasar" (el sitio es público). Para cambiarla, se cambia `CLAVE_HUELLA` en `estudio_plantilla.html`.
 
+
+## Cena de fin de año de la Federación (19/12/2026, Club El Progreso, Salto)
+- `cena.py`: genera `cena-federacion.html` (estilo del modelo Brindis, logo dorado `logo-fed-oro.png`). Los datos del evento y la dirección de la planilla (`PLANILLA`) están arriba de todo.
+  Uso: `python3 cena.py ..`
+- Link general para todos; con `?n=Nombre` el sobre sale con el nombre de la persona.
+- `Codigo-cena.gs`: programa de la planilla. Hoja "Confirmaciones" (una fila por invitado) y hoja "Hospedaje" (una fila por persona que necesita hotel), lista para traer desde la app de rooming.
