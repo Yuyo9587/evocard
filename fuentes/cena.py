@@ -9,9 +9,10 @@ from modelos import MODELOS, txt, inv, mapa
 
 # ===== Datos del evento (se cambian acá) =====
 PLANILLA = ""   # dirección /exec del programa de la planilla. Vacía = boceto (no guarda nada)
-LUGAR = "Club El Progreso"
+LUGAR = "Club Progreso"
 DIRECCION = "Salto, Provincia de Buenos Aires"
-MAPA = "Club El Progreso, Salto, Buenos Aires"
+MAPA = "Club Progreso, Salto, Buenos Aires"
+MAPA_LINK = "https://maps.app.goo.gl/oRgBhJ6Lrt8aehHN7"   # link de Google Maps que pasó Luis
 FECHA_LARGA = "Sábado 19 de diciembre"
 FECHA_CORTA = "Sáb 19 · 12 · 2026"
 HORA = "21:00"
@@ -66,7 +67,7 @@ cuerpo = f"""<main>
         <span class="hora">{FECHA_LARGA} · {HORA} h</span>
         <h3>{LUGAR}</h3>
         <p>{DIRECCION}</p>
-        <a target="_blank" rel="noopener" href="{mapa(MAPA)}">Cómo llegar</a>
+        <a target="_blank" rel="noopener" href="{MAPA_LINK}">Cómo llegar</a>
       </div>
       <div class="datos-utiles">
         <div><b>Acompañante</b><span>La invitación es para vos y una persona más. Avisanos al confirmar.</span></div>
