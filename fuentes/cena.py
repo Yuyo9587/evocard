@@ -16,6 +16,11 @@ MAPA_LINK = "https://maps.app.goo.gl/oRgBhJ6Lrt8aehHN7"   # link de Google Maps 
 FECHA_LARGA = "Sábado 19 de diciembre"
 FECHA_CORTA = "Sáb 19 · 12 · 2026"
 HORA = "21:00"
+HOTELES = [
+  ("Hotel Claus", "Laprida 431, Salto", "Hotel Claus, Laprida 431, Salto, Buenos Aires"),
+  ("Hotel Río", "Av. Costanera y Ruta 32, Salto", "Hotel Río, Av. Costanera y Ruta 32, Salto, Buenos Aires"),
+  ("Hotel Motelsa", "Ruta 31 km 124, Salto", "Hotel Motelsa, Ruta 31 km 124, Salto, Buenos Aires"),
+]
 # =============================================
 
 LOGO = "data:image/png;base64," + base64.b64encode(open(os.path.join(AQUI, "logo-fed-oro.png"), "rb").read()).decode()
@@ -36,6 +41,7 @@ css_extra = B["css_extra"] + """
 .bloque{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:14px;background:rgba(255,255,255,.02)}
 .bloque > p{font-family:var(--f-sans);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--hl)}
 footer .escudo{width:120px;margin-top:14px}
+.hotel{margin-top:14px;padding:20px 22px} .hotel h3{font-size:1.3rem}
 @media (max-width:380px){.fila2{grid-template-columns:1fr}}"""
 
 def campo(id_, etq, extra=""):
@@ -43,6 +49,8 @@ def campo(id_, etq, extra=""):
 
 def genero(id_):
     return f'<div class="campo"><label for="{id_}">Género</label><select id="{id_}"><option value="">Elegí</option><option>Hombre</option><option>Mujer</option></select></div>'
+
+HOTELES_HTML = "\n      ".join(f'<div class="card lugar hotel"><h3>{n}</h3><p>{d}</p><a target="_blank" rel="noopener" href="{mapa(q)}">Cómo llegar</a></div>' for n, d, q in HOTELES)
 
 cuerpo = f"""<main>
   <section class="portada">
@@ -71,8 +79,17 @@ cuerpo = f"""<main>
       </div>
       <div class="datos-utiles">
         <div><b>Acompañante</b><span>La invitación es para vos y una persona más. Avisanos al confirmar.</span></div>
-        <div><b>Hospedaje</b><span>Si necesitás alojamiento esa noche, indicalo al confirmar y te reservamos lugar en el hotel.</span></div>
+        <div><b>Hospedaje</b><span>Si necesitás alojamiento esa noche, indicalo al confirmar y te reservamos lugar en uno de los hoteles.</span></div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="lab">Hospedaje</span>
+      <h2>Los hoteles</h2>
+      <p class="sub">El alojamiento será en uno de estos tres hoteles de Salto. Si pediste hospedaje, te vamos a avisar en cuál quedaste asignado.</p>
+      {HOTELES_HTML}
     </div>
   </section>
 
@@ -203,7 +220,7 @@ document.addEventListener("submit", async e => {
   const nota = PLANILLA ? "" : '<p class="fine">Boceto: en la invitación real esta respuesta queda guardada en la planilla de la Federación.</p>';
   const det = si ? "Confirmaste " + (acomp ? "2 lugares (vos y " + esc(datos.acompNombre) + ")" : "1 lugar") + (hosp === "si" ? ", con hospedaje" : ", sin hospedaje") + "." : "Gracias por avisarnos.";
   $("#rsvpCard").innerHTML = '<div class="gracias"><h3>' + (si ? "¡Nos vemos en la cena!" : "¡Te vamos a extrañar!") + "</h3><p>" + det + "</p>"
-    + (si && hosp === "si" ? "<p>La Federación te va a avisar en qué hotel y habitación quedás.</p>" : "")
+    + (si && hosp === "si" ? "<p>Te vamos a avisar en cuál de los tres hoteles quedaste asignado.</p>" : "")
     + '<p class="fine">Si algo cambia, recargá la página y confirmá de nuevo con el mismo nombre.</p>' + nota + "</div>";
   $("#finePersonal").hidden = true;
 }, true);
