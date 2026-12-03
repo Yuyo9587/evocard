@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sofía y Santi</title>
+<title>Sofía y Santiago</title>
 <meta name="description" content="Te invitamos a nuestro casamiento">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,6 +75,14 @@ h2{font-family:var(--f-script);font-weight:400;font-size:2.9rem;line-height:1.1;
 footer .nombres span{display:inline;margin-inline:.12em}
 .fecha-grande{font-family:var(--f-sans);letter-spacing:.3em;font-size:.95rem;text-transform:uppercase;border-block:1px solid var(--line);display:inline-block;padding:10px 4px;margin-top:8px}
 .invita{max-width:30ch;margin:22px auto 0;font-style:italic;color:var(--muted)}
+.portada-foto{position:absolute;inset:0;background-size:cover;background-position:center}
+.portada.con-foto{min-height:88vh;display:grid;align-content:center}
+.portada.con-foto .portada-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb, var(--paper) 55%, transparent),color-mix(in srgb, var(--paper) 80%, transparent))}
+.foto-aviso{font-family:var(--f-sans);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--leaf);border:1px dashed var(--leaf);border-radius:999px;display:inline-block;padding:6px 14px;margin-top:22px;opacity:.75}
+/* Ramita de eucalipto como adorno arriba de cada sección */
+main > section:not(.portada) .wrap::before{content:"";display:block;width:96px;height:34px;margin:0 auto 10px;background:var(--leaf);opacity:.55;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M4 20 Q60 14 116 20' stroke='black' stroke-width='1.4' fill='none'/%3E%3Cg fill='black'%3E%3Ccircle cx='20' cy='11' r='6'/%3E%3Ccircle cx='26' cy='29' r='6.5'/%3E%3Ccircle cx='42' cy='8' r='7'/%3E%3Ccircle cx='48' cy='30' r='7'/%3E%3Ccircle cx='66' cy='9' r='7.5'/%3E%3Ccircle cx='72' cy='29' r='7'/%3E%3Ccircle cx='90' cy='11' r='6.5'/%3E%3Ccircle cx='96' cy='28' r='6'/%3E%3Ccircle cx='111' cy='15' r='4.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M4 20 Q60 14 116 20' stroke='black' stroke-width='1.4' fill='none'/%3E%3Cg fill='black'%3E%3Ccircle cx='20' cy='11' r='6'/%3E%3Ccircle cx='26' cy='29' r='6.5'/%3E%3Ccircle cx='42' cy='8' r='7'/%3E%3Ccircle cx='48' cy='30' r='7'/%3E%3Ccircle cx='66' cy='9' r='7.5'/%3E%3Ccircle cx='72' cy='29' r='7'/%3E%3Ccircle cx='90' cy='11' r='6.5'/%3E%3Ccircle cx='96' cy='28' r='6'/%3E%3Ccircle cx='111' cy='15' r='4.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 
 /* Cuenta regresiva */
 .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:26px auto 24px}
@@ -125,6 +133,10 @@ footer .nombres span{display:inline;margin-inline:.12em}
 .timeline p{color:var(--muted);font-size:1rem}
 .timeline a{font-family:var(--f-sans);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf);display:inline-block;margin-top:6px}
 
+.dia{margin-top:28px}
+.dia-tit{font-family:var(--f-sans);font-weight:500;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.dia .timeline{margin-top:18px}
+#linkComprobante{margin-top:16px}
 /* Dress code */
 .paleta{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
 .paleta span{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);position:relative}
@@ -211,19 +223,21 @@ footer .nombres{font-size:3rem;margin:0}
 <main>
   <!-- 1. PORTADA -->
   <section class="portada" data-sec="portada">
+    <div class="portada-foto" id="portadaFoto" aria-hidden="true"></div>
     <canvas id="hojas" aria-hidden="true"></canvas>
     <div class="wrap">
-      <p class="saludo" id="saludo">Querida Familia Gómez</p>
-      <h1 class="nombres">Sofía <span>&amp;</span> Santi</h1>
-      <p class="fecha-grande">17 · 04 · 2027</p>
-      <p class="invita" id="invita">Elegimos compartir la vida, y queremos que estés con nosotros el día que lo celebramos.</p>
+      <p class="saludo" id="saludo" hidden></p>
+      <h1 class="nombres">Sofía <span>&amp;</span> Santiago</h1>
+      <p class="fecha-grande">20 · 03 · 2027</p>
+      <p class="invita" id="invita" hidden></p>
+      <p class="foto-aviso" id="fotoAviso">Acá va una foto del book de fondo</p>
     </div>
   </section>
 
   <!-- 16. AGRADECIMIENTO (aparece solo después del casamiento) -->
   <section id="agradecimiento" data-sec="agradecimiento" hidden>
     <div class="wrap">
-      <span class="lab">17 de abril de 2027</span>
+      <span class="lab">20 de marzo de 2027</span>
       <h2>¡Gracias por acompañarnos!</h2>
       <div class="foto-gracias" id="fotoGracias"></div>
       <p class="texto">Fue el día más feliz de nuestras vidas y fue así porque estuviste. Gracias por cada abrazo, cada baile y cada foto.</p>
@@ -234,7 +248,6 @@ footer .nombres{font-size:3rem;margin:0}
   <!-- 4. CUENTA REGRESIVA -->
   <section data-sec="cuenta" class="antes">
     <div class="wrap">
-      <span class="lab">Falta muy poco</span>
       <h2>Cuenta regresiva</h2>
       <div class="cd" aria-live="off">
         <div><b id="cdD">--</b><small>Días</small></div>
@@ -290,19 +303,24 @@ footer .nombres{font-size:3rem;margin:0}
     </div>
   </section>
 
-  <!-- 9. CRONOGRAMA -->
+  <!-- 9. ITINERARIO (dos días) -->
   <section data-sec="cronograma" class="antes">
     <div class="wrap">
-      <span class="lab" id="diaLab">Sábado 17 de abril</span>
-      <h2>Cómo será el día</h2>
-      <ol class="timeline">
-        <li data-parte="cena"><span class="h">17:00</span><div class="t"><h3>Ceremonia civil</h3><p>Registro Civil · Ciudad</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Registro%20Civil">Cómo llegar</a></div></li>
-        <li data-parte="cena"><span class="h">18:30</span><div class="t"><h3>Ceremonia religiosa</h3><p>Parroquia · Ciudad</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Parroquia">Cómo llegar</a></div></li>
-        <li data-parte="cena"><span class="h">20:00</span><div class="t"><h3>Recepción</h3><p>Nombre del salón o quinta</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Sal%C3%B3n%20de%20fiestas">Cómo llegar</a></div></li>
-        <li data-parte="cena"><span class="h">21:30</span><div class="t"><h3>Cena</h3><p>En el salón principal</p></div></li>
-        <li data-parte="fiesta"><span class="h">00:30</span><div class="t"><h3>Fiesta</h3><p>A bailar hasta que salga el sol</p></div></li>
-        <li data-parte="fiesta"><span class="h">05:00</span><div class="t"><h3>Cierre</h3><p>Hay traslado de vuelta al centro</p></div></li>
-      </ol>
+      <span class="lab" id="diaLab">Itinerario</span>
+      <h2>Itinerario de boda</h2>
+      <div class="dia" data-parte="cena">
+        <h3 class="dia-tit">Viernes 19 de marzo</h3>
+        <ol class="timeline">
+          <li><span class="h">--:--</span><div class="t"><h3>Ceremonia civil</h3><p>Registro Civil · Dirección a confirmar</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Registro%20Civil">Cómo llegar</a></div></li>
+        </ol>
+      </div>
+      <div class="dia">
+        <h3 class="dia-tit">Sábado 20 de marzo</h3>
+        <ol class="timeline">
+          <li><span class="h">18:00</span><div class="t"><h3>Boda</h3><p>Salón · Dirección a confirmar</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Sal%C3%B3n%20de%20fiestas">Cómo llegar</a></div></li>
+          <li><span class="h">01:00</span><div class="t"><h3>Cierre</h3><p>¡Gracias por acompañarnos!</p></div></li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -311,15 +329,14 @@ footer .nombres{font-size:3rem;margin:0}
     <div class="wrap">
       <span class="lab">Dress code</span>
       <h2>Elegante</h2>
-      <p class="sub">Si la fiesta es en un parque, recomendamos taco ancho.</p>
+      <p class="sub">Te pedimos evitar taco aguja, strass, lentejuelas y brillos excesivos.</p>
       <div class="card">
-        <p>Te pedimos evitar estos colores, reservados para la novia y el cortejo:</p>
-        <div class="paleta" aria-label="Colores a evitar: blanco, marfil, verde salvia y rosa empolvado">
+        <p>Y en lo posible, evitar estos colores:</p>
+        <div class="paleta" aria-label="Colores a evitar: blanco y negro">
           <span style="background:#FFFFFF" title="Blanco"></span>
-          <span style="background:#F3EAD7" title="Marfil"></span>
-          <span style="background:#9DB3A1" title="Verde salvia"></span>
-          <span style="background:#E2B9B2" title="Rosa empolvado"></span>
+          <span style="background:#1E1E1E" title="Negro"></span>
         </div>
+        <p class="fine">Blanco y negro</p>
       </div>
     </div>
   </section>
@@ -357,11 +374,12 @@ footer .nombres{font-size:3rem;margin:0}
       <span class="lab">Por las dudas</span>
       <h2>Preguntas frecuentes</h2>
       <div class="faq">
-        <details><summary>¿Pueden ir chicos?</summary><p>Amamos a sus hijos, pero esta vez la fiesta es solo para adultos.</p></details>
+        <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el 31 de enero inclusive.</p></details>
+        <details><summary>¿Cómo confirmo mi asistencia?</summary><p>Completando el formulario de "Confirmá tu asistencia" y enviándonos el comprobante del valor del cubierto. Con eso tu lugar queda confirmado.</p></details>
+        <details><summary>¿Quiénes están invitados?</summary><p>La invitación es parte de nuestro regalo: quien se sume tiene que estar incluido en la invitación y abonar su cubierto.</p></details>
         <details><summary>¿Hay estacionamiento?</summary><p>Sí, el salón tiene estacionamiento propio y sin cargo.</p></details>
-        <details><summary>¿Hasta qué hora es la fiesta?</summary><p>Hasta las 5 de la mañana, con traslado de vuelta al centro.</p></details>
+        <details><summary>¿Hasta qué hora es la fiesta?</summary><p>Hasta la 1 de la mañana.</p></details>
         <details><summary>¿Qué pasa si llueve?</summary><p>No hay problema: todo se hace bajo techo.</p></details>
-        <details><summary>¿Puedo llevar acompañante?</summary><p>En tu link personal figuran los lugares reservados para vos. Si tenés dudas, escribinos.</p></details>
       </div>
     </div>
   </section>
@@ -373,14 +391,6 @@ footer .nombres{font-size:3rem;margin:0}
       <h2>Si querés hacernos un regalo</h2>
       <p class="sub">Tu presencia es lo más importante. Si además querés ayudarnos con la luna de miel, te dejamos estas opciones.</p>
       <div class="card">
-        <div data-sec="transferencia">
-          <div class="datos">
-            <div class="dato"><span>Titular</span><b>Sofía Apellido</b></div>
-            <div class="dato"><span>Alias</span><b id="alias">sofi.santi.boda</b><button class="copiar" type="button" data-copy="alias">Copiar</button></div>
-            <div class="dato"><span>CBU</span><b id="cbu">0000000000000000000000</b><button class="copiar" type="button" data-copy="cbu">Copiar</button></div>
-          </div>
-          <p class="err" id="copyMsg" role="status"></p>
-        </div>
         <div data-sec="listaRegalos">
           <p class="o" id="separadorLista">o también</p>
           <p>Armamos una lista con cosas para la casa nueva.</p>
@@ -393,8 +403,18 @@ footer .nombres{font-size:3rem;margin:0}
   <!-- 14. CONFIRMACIÓN -->
   <section id="confirmar" data-sec="confirmar" class="antes">
     <div class="wrap">
-      <span class="lab">Antes del 17 de marzo</span>
+      <span class="lab">Hasta el 31 de enero</span>
       <h2>Confirmá tu asistencia</h2>
+      <p class="sub" id="textoCubierto">Para nosotros, el regalo es el cubierto. Para confirmar tu lugar, te pedimos que abones el valor del cubierto y nos envíes el comprobante.</p>
+      <div class="card" data-sec="transferencia">
+          <div class="datos">
+            <div class="dato"><span>Titular</span><b>Sofía Apellido</b></div>
+            <div class="dato"><span>Alias</span><b id="alias">sofi.santi.boda</b><button class="copiar" type="button" data-copy="alias">Copiar</button></div>
+            <div class="dato"><span>CBU</span><b id="cbu">0000000000000000000000</b><button class="copiar" type="button" data-copy="cbu">Copiar</button></div>
+          </div>
+          <p class="err" id="copyMsg" role="status"></p>
+        <a class="btn out" id="linkComprobante" target="_blank" rel="noopener" href="#">Enviar comprobante</a>
+      </div>
       <p class="sub" id="lugares">Reservamos 3 lugares para Familia Gómez.</p>
       <div class="card" id="rsvpCard">
         <form id="rsvp" novalidate>
@@ -419,6 +439,13 @@ footer .nombres{font-size:3rem;margin:0}
               <option>Ninguno</option><option>Vegetariano</option><option>Vegano</option><option>Sin TACC (celíaco)</option><option>Otro (lo aclaramos en el mensaje)</option>
             </select>
           </div>
+          <fieldset class="si-va" id="campoCubierto">
+            <legend>El cubierto</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="cubierto" id="cubYa" value="Ya abonamos el cubierto"><span>Ya abonamos el cubierto</span></label>
+              <label class="choice"><input type="radio" name="cubierto" id="cubFalta" value="En breve transferimos"><span>En breve transferimos</span></label>
+            </div>
+          </fieldset>
           <fieldset class="si-va" id="campoTraslado" data-sec="traslado">
             <legend>¿Usan el traslado de vuelta?</legend>
             <div class="choices">
@@ -469,10 +496,10 @@ footer .nombres{font-size:3rem;margin:0}
 
 <footer>
   <p class="lab" id="pieLab">Te esperamos</p>
-  <p class="nombres">Sofía <span>&amp;</span> Santi</p>
+  <p class="nombres">Sofía <span>&amp;</span> Santiago</p>
 </footer>
 
-<div class="ribbon" id="ribbon">Invitación de Sofía y Santi · borrador con datos de ejemplo</div>
+<div class="ribbon" id="ribbon">Invitación de Sofía y Santiago · borrador: horarios, lugares y datos de pago son de ejemplo</div>
 
 <script>
 /* ================================================================
@@ -481,11 +508,15 @@ footer .nombres{font-size:3rem;margin:0}
 const INV = {
   invitado: "Familia Gómez",
   lugares: 3,
-  fechaEvento: "2027-04-17T17:00:00-03:00",
-  fechaFin: "2027-04-18T05:00:00-03:00",
-  titulo: "Casamiento de Sofía y Santi",
-  lugarAgenda: "Registro Civil, Ciudad",
-  horaFiesta: "00:30",
+  fechaEvento: "2027-03-20T18:00:00-03:00",
+  fechaFin: "2027-03-21T01:00:00-03:00",
+  titulo: "Casamiento de Sofía y Santiago",
+  lugarAgenda: "Salón (a confirmar)",
+  horaFiesta: "18:00",
+  /* Foto de fondo de la portada (del book). Vacía = fondo con hojas */
+  fotoPortada: "",
+  /* Link para mandar el comprobante del cubierto (WhatsApp, formulario o mail). Ej: https://wa.me/5491112345678 */
+  comprobante: "",
   /* Música: link a un archivo .mp3 (subido al sitio, ej. "musica/sofia-santi.mp3"). Vacío = melodía suave de muestra */
   musica: "",
   /* Fotos de la pareja para la galería (links o nombres de archivo). Vacío = se ven recuadros de muestra */
@@ -510,20 +541,20 @@ const INV = {
    ================================================================ */
 const SECCIONES = {
   cuenta: true,          // cuenta regresiva + agendar
-  historia: true,        // nuestra historia
+  historia: false,        // nuestra historia
   galeria: true,         // fotos de la pareja
-  video: true,           // video de YouTube
-  padrinos: true,        // padrinos y testigos
+  video: false,           // video de YouTube
+  padrinos: false,        // padrinos y testigos
   cronograma: true,      // cómo será el día + cómo llegar
   dresscode: true,       // dress code + colores a evitar
-  hospedaje: true,       // hoteles para los que vienen de lejos
+  hospedaje: false,       // hoteles para los que vienen de lejos
   preguntas: true,       // preguntas frecuentes
-  regalos: true,         // sección regalos completa
-  transferencia: true,   //   alias y CBU
-  listaRegalos: true,    //   botón a la lista de regalos
+  regalos: false,        // sección regalos aparte (para Sofía y Santiago va todo dentro de la confirmación)
+  transferencia: true,   //   alias y CBU (dentro de la confirmación)
+  listaRegalos: false,    //   botón a la lista de regalos
   confirmar: true,       // confirmación de asistencia
   menu: true,            //   pregunta de menú especial
-  traslado: true,        //   pregunta de traslado
+  traslado: false,        //   pregunta de traslado
   cancion: true,         //   canción para la fiesta
   album: true,           // álbum de fotos con QR
   hashtag: true,         //   hashtag de Instagram
@@ -538,7 +569,7 @@ const ESTILO = {
   texto: "#2F3B32",      // color de las letras
   principal: "#5E7A68",  // botones, hojas, detalles (verde salvia)
   detalle: "#C98E86",    // sello, "&", años de la historia (rosa)
-  letraNombres: "Pinyon Script",       // letra de los nombres y títulos (de Google Fonts)
+  letraNombres: "Great Vibes",          // letra de los nombres y títulos (de Google Fonts)
   letraTextos: "Cormorant Garamond"    // letra de los textos
 };
 /* ================================================================ */
@@ -587,6 +618,17 @@ function aplicarSecciones(){
   });
 }
 aplicarSecciones();
+
+/* Foto de fondo de la portada */
+(function(){
+  if(!INV.fotoPortada) return;
+  $("#portadaFoto").style.backgroundImage = `url("${INV.fotoPortada}")`;
+  $(".portada").classList.add("con-foto"); $("#hojas").hidden = true; $("#fotoAviso").hidden = true;
+})();
+
+/* Link para mandar el comprobante */
+if(INV.comprobante) $("#linkComprobante").href = INV.comprobante;
+else $("#linkComprobante").addEventListener("click", e => { e.preventDefault(); $("#linkComprobante").textContent = "Acá va el link para el comprobante"; });
 
 /* Galería */
 (function(){
@@ -667,7 +709,6 @@ const MODO = INV.planilla ? "planilla" : (INV.whatsapp ? "whatsapp" : "muestra")
 function aplicarInvitado(){
   const generico = !INV.invitado;
   $("#sobreNombre").textContent = DESPUES ? "Gracias por acompañarnos" : (generico ? "Para vos" : "Para " + INV.invitado);
-  $("#saludo").textContent = generico ? "Querido invitado" : "Querida " + INV.invitado;
   $("#lugares").textContent = generico ? "Para confirmar, usá el link personal que te enviaron."
     : `Reservamos ${INV.lugares} ${INV.lugares === 1 ? "lugar" : "lugares"} para ${INV.invitado}.`;
   $("#cant").innerHTML = Array.from({length: INV.lugares}, (_, i) => `<option value="${i+1}">${i+1} ${i ? "personas" : "persona"}</option>`).join("");
@@ -746,17 +787,19 @@ function hojas(){
   const x = c.getContext("2d"); x.scale(dpr, dpr);
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const p = rgb(ESTILO.principal), d = rgb(ESTILO.detalle), w = [255, 255, 255];
-  const colores = [p, mezcla(p, w, .35), mezcla(p, w, .55), d].map(c => `rgba(${c.join(",")},`);
+  const gris = [138, 160, 150]; /* verde grisáceo de eucalipto */
+  const colores = [mezcla(p, gris, .5), mezcla(gris, w, .2), mezcla(p, w, .4), d].map(c => `rgba(${c.join(",")},`);
   const rama = (ox, oy, ang, largo, n) => {
     for(let i = 0; i < n; i++){
       const t = i / n, px = ox + Math.cos(ang) * largo * t, py = oy + Math.sin(ang) * largo * t;
       for(const lado of [-1, 1]){
         const a = ang + lado * (0.9 + rnd() * 0.3);
-        const tam = 14 + rnd() * 16 * (1 - t * 0.5);
-        const col = colores[i % 7 === 3 ? 3 : Math.floor(rnd() * 3)];
+        const tam = 11 + rnd() * 9 * (1 - t * 0.5);
+        const col = colores[Math.floor(rnd() * 3)];
         x.save(); x.translate(px, py); x.rotate(a);
-        x.fillStyle = col + (0.18 + rnd() * 0.22) + ")";
-        x.beginPath(); x.ellipse(tam * 0.6, 0, tam * 0.65, tam * 0.28, 0, 0, Math.PI * 2); x.fill();
+        x.fillStyle = col + (0.22 + rnd() * 0.22) + ")";
+        x.beginPath(); x.ellipse(tam * 0.95, 0, tam * 0.8, tam * 0.68, 0, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = col + ".25)"; x.lineWidth = .8; x.beginPath(); x.moveTo(0, 0); x.lineTo(tam * 0.3, 0); x.stroke();
         x.restore();
       }
     }
@@ -843,7 +886,10 @@ $("#rsvp").addEventListener("submit", async e => {
   const cant = $("#cant").value;
   const cancion = SECCIONES.cancion && asiste === "si" ? $("#cancion").value.trim() : "";
   /* La canción viaja dentro del mensaje: así aparece en la planilla y en el panel sin cambiar nada más */
-  const mensaje = [cancion ? "🎵 Canción: " + cancion : "", $("#mensaje").value.trim()].filter(Boolean).join("\n");
+  const cubierto = asiste === "si" ? (document.querySelector('input[name="cubierto"]:checked') || {}).value || "" : "";
+  if(asiste === "si" && !cubierto){ $("#rsvpErr").textContent = "Contanos si ya abonaron el cubierto."; return; }
+  /* Cubierto y canción viajan dentro del mensaje: así aparecen en la planilla y en el panel sin cambiar nada más */
+  const mensaje = [cubierto ? "💳 " + cubierto : "", cancion ? "🎵 Canción: " + cancion : "", $("#mensaje").value.trim()].filter(Boolean).join("\n");
   const boton = $("#rsvp").querySelector('button[type="submit"]');
   if(MODO === "whatsapp"){
     const quien = $("#nombreInv").value.trim();
