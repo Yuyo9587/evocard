@@ -24,3 +24,5 @@ Copia de respaldo del código con el que se generan las páginas. No hace falta 
   Uso: `python3 cena.py ..`
 - Link general para todos; con `?n=Nombre` el sobre sale con el nombre de la persona.
 - `Codigo-cena.gs`: programa de la planilla "Cena fin de año 2026 - Confirmaciones" (cuenta secretaria@federacionbomberos.org.ar). Hoja "Confirmaciones" (una fila por invitado) y hoja "Hospedaje" (una fila por persona que necesita hotel), lista para traer desde la app de rooming.
+- Álbum de fotos: la invitación tiene la sección "Compartí tus fotos"; el QR de las mesas (`fed/QR-fotos-cena-Federacion.png`) abre `cena-federacion.html?album`. Las fotos van a la carpeta de Drive "Cena fin de año 2026 - Fotos" de secretaría (programa publicado: versión 2).
+- Envío por mail: menú "Invitación" de la planilla (hoja Invitados). La lista de contactos NO se sube a este repositorio (es público).
