@@ -95,3 +95,93 @@ function guardar(p) {
     if (d.acomp) hh.appendRow([d.acomp, d.acompDni, d.acompGen, 'Acompañante', d.cuartel, '', 'Acompañante de ' + d.nombre, k]);
   }
 }
+
+/* =====================================================================
+ * ENVÍO DE LA INVITACIÓN POR MAIL (desde la cuenta de secretaría)
+ * Hoja "Invitados": Nombre | Mail | Mail alternativo | Grupo | Cargo | Link | Enviado
+ * Menú "Invitación" en la planilla:
+ *   - Mandarme una prueba: llega un mail de ejemplo a esta cuenta.
+ *   - Enviar a los que faltan: manda a cada invitado sin fecha en "Enviado".
+ * ===================================================================== */
+const H_INV = 'Invitados';
+const COL_INV = ['Nombre', 'Mail', 'Mail alternativo', 'Grupo', 'Cargo', 'Link', 'Enviado'];
+const URL_INV = 'https://evocard.com.ar/cena-federacion.html';
+const LOGO = 'https://evocard.com.ar/fed/logo-fed-oro.png';
+const ASUNTO = 'Invitación · Cena de fin de año 2026 de la Federación';
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Invitación')
+    .addItem('Mandarme una prueba', 'enviarPrueba')
+    .addItem('Enviar a los que faltan', 'enviarFaltantes')
+    .addSeparator()
+    .addItem('Cargar lista inicial de invitados', 'cargarInvitados')
+    .addToUi();
+}
+
+function linkDe(nombre) { return URL_INV + '?n=' + encodeURIComponent(nombre); }
+
+function cargarInvitados() {
+  const h = hoja(H_INV, COL_INV);
+  if (h.getLastRow() > 1) { Logger.log('La hoja Invitados ya tiene gente. No se cargó nada.'); return; }
+  const filas = LISTA_INICIAL.map(function (r) { return [r[0], r[1], r[2], r[3], r[4], linkDe(r[0]), '']; });
+  h.getRange(2, 1, filas.length, COL_INV.length).setValues(filas);
+  h.autoResizeColumns(1, 5);
+  Logger.log(filas.length + ' invitados cargados.');
+}
+
+function cuerpoMail(nombre) {
+  const link = linkDe(nombre);
+  return '<div style="background:#0C1120;padding:28px 12px;font-family:Arial,Helvetica,sans-serif">'
+    + '<div style="max-width:520px;margin:0 auto;background:#151C30;border:1px solid #3a3520;border-radius:14px;padding:30px 24px;text-align:center;color:#F5EFE2">'
+    + '<img src="' + LOGO + '" width="120" alt="La Federación" style="display:block;margin:0 auto 18px">'
+    + '<p style="margin:0 0 6px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#B5B0A4">Hola ' + esc(nombre) + '</p>'
+    + '<p style="margin:0 0 4px;font-size:15px;color:#D8D2C4"><b style="color:#F5EFE2">La Federación</b> tiene el agrado de invitarte a la</p>'
+    + '<h1 style="margin:6px 0 2px;font-family:Georgia,serif;font-size:32px;line-height:1.15;color:#F5EFE2">Cena de <i style="color:#E0C27A">fin de año</i></h1>'
+    + '<p style="margin:0 0 18px;font-family:Georgia,serif;font-size:40px;font-weight:bold;color:#D4B062">2026</p>'
+    + '<p style="margin:0 0 4px;font-size:16px;color:#F5EFE2"><b>Sábado 19 de diciembre · 21 h</b></p>'
+    + '<p style="margin:0 0 22px;font-size:15px;color:#B5B0A4">Club Progreso · Salto</p>'
+    + '<a href="' + link + '" style="display:inline-block;background:#D4B062;color:#141414;text-decoration:none;font-weight:bold;letter-spacing:1px;padding:14px 26px;border-radius:999px;font-size:14px">VER INVITACIÓN Y CONFIRMAR</a>'
+    + '<p style="margin:22px 0 0;font-size:13px;line-height:1.5;color:#B5B0A4">Podés venir con un acompañante. Si necesitás hospedaje, indicalo al confirmar.</p>'
+    + '</div>'
+    + '<p style="max-width:520px;margin:14px auto 0;text-align:center;font-size:11px;color:#6f6b62">Si el botón no funciona, copiá este enlace en el navegador:<br>' + link + '</p>'
+    + '</div>';
+}
+function textoMail(nombre) {
+  return 'Hola ' + nombre + ':\n\nLa Federación tiene el agrado de invitarte a la Cena de fin de año 2026.\n'
+    + 'Sábado 19 de diciembre, 21 h · Club Progreso, Salto.\n\nVer la invitación y confirmar: ' + linkDe(nombre)
+    + '\n\nPodés venir con un acompañante. Si necesitás hospedaje, indicalo al confirmar.';
+}
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function mandar(para, nombre) {
+  MailApp.sendEmail({ to: para, subject: ASUNTO, htmlBody: cuerpoMail(nombre), body: textoMail(nombre), name: 'Federación de Bomberos Voluntarios PBA' });
+}
+
+function enviarPrueba() {
+  const yo = Session.getActiveUser().getEmail();
+  mandar(yo, 'Nombre de Prueba');
+  SpreadsheetApp.getActive().toast('Se mandó una prueba a ' + yo);
+}
+
+function enviarFaltantes() {
+  const h = hoja(H_INV, COL_INV);
+  const v = h.getDataRange().getValues();
+  const pend = [];
+  for (let i = 1; i < v.length; i++) if (v[i][0] && String(v[i][1]).indexOf('@') > 0 && !v[i][6]) pend.push(i);
+  const ui = SpreadsheetApp.getUi();
+  if (!pend.length) { ui.alert('No hay invitados pendientes de envío.'); return; }
+  if (ui.alert('Se van a enviar ' + pend.length + ' invitaciones por mail. ¿Seguimos?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  let ok = 0; const errores = [];
+  pend.forEach(function (i) {
+    const nombre = String(v[i][0]).trim();
+    const mails = [v[i][1]].concat(String(v[i][2] || '').split(/[,;\s]+/)).map(function (m) { return String(m).trim(); })
+      .filter(function (m, k, a) { return m.indexOf('@') > 0 && a.indexOf(m) === k; });
+    try {
+      mandar(mails.join(','), nombre);
+      h.getRange(i + 1, 7).setValue(new Date());
+      if (!v[i][5]) h.getRange(i + 1, 6).setValue(linkDe(nombre));
+      ok++;
+    } catch (e) { errores.push(nombre + ': ' + e.message); }
+  });
+  ui.alert('Enviadas: ' + ok + (errores.length ? '\nCon error: ' + errores.length + '\n' + errores.join('\n') : '') + '\nMails que quedan hoy: ' + MailApp.getRemainingDailyQuota());
+}
