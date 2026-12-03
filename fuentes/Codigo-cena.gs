@@ -48,6 +48,7 @@ function doPost(e) {
   let p = {};
   try { p = JSON.parse(e.postData.contents || '{}'); } catch (err) { p = {}; }
   try {
+    if (p.accion === 'subirFoto') return salida(Object.assign({ ok: true }, subirFoto(p)));
     if (p.accion !== 'confirmar') throw new Error('Acción desconocida.');
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try { guardar(p); } finally { lock.releaseLock(); }
@@ -185,3 +186,45 @@ function enviarFaltantes() {
   });
   ui.alert('Enviadas: ' + ok + (errores.length ? '\nCon error: ' + errores.length + '\n' + errores.join('\n') : '') + '\nMails que quedan hoy: ' + MailApp.getRemainingDailyQuota());
 }
+
+/* =====================================================================
+ * ÁLBUM DE FOTOS: los invitados suben fotos desde la invitación (QR en las mesas)
+ * Se guardan en la carpeta de Drive "Cena fin de año 2026 - Fotos" de esta cuenta.
+ * Para cerrar el álbum: en Archivo > Configuración del proyecto > Propiedades, poner album_abierto = no.
+ * ===================================================================== */
+const MAX_FOTOS = 3000;
+const MAX_FOTO_BYTES = 8 * 1024 * 1024;
+
+function carpetaFotos() {
+  const pr = PropertiesService.getScriptProperties();
+  const id = pr.getProperty('carpeta_fotos');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* la borraron: se crea otra */ } }
+  const c = DriveApp.createFolder('Cena fin de año 2026 - Fotos');
+  pr.setProperty('carpeta_fotos', c.getId());
+  return c;
+}
+
+function subirFoto(p) {
+  const pr = PropertiesService.getScriptProperties();
+  if (String(pr.getProperty('album_abierto') || 'si').toLowerCase() === 'no') throw new Error('El álbum de fotos está cerrado.');
+  const tipo = String(p.tipo || 'image/jpeg');
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(tipo)) throw new Error('Solo se pueden subir fotos.');
+  const bytes = Utilities.base64Decode(String(p.datos || ''));
+  if (!bytes.length) throw new Error('No llegó ninguna foto.');
+  if (bytes.length > MAX_FOTO_BYTES) throw new Error('La foto es demasiado grande.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const n = Number(pr.getProperty('fotos_subidas')) || 0;
+    if (n >= MAX_FOTOS) throw new Error('El álbum ya está lleno.');
+    const autor = limpio(p.autor, 60).replace(/[\\/:*?"<>|]/g, '');
+    const ext = tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg';
+    const nombre = Utilities.formatDate(new Date(), 'America/Argentina/Buenos_Aires', 'yyyy-MM-dd HH.mm.ss') + (autor ? ' - ' + autor : '') + '.' + ext;
+    const f = carpetaFotos().createFile(Utilities.newBlob(bytes, tipo, nombre));
+    if (autor) f.setDescription('Subida por ' + autor);
+    pr.setProperty('fotos_subidas', String(n + 1));
+    return { foto: { id: f.getId() } };
+  } finally { lock.releaseLock(); }
+}
+
+/* Ejecutar una vez desde el editor: da el permiso de Google Drive y crea la carpeta del álbum. */
+function autorizarAlbum() { Logger.log('Carpeta del álbum: ' + carpetaFotos().getUrl()); }

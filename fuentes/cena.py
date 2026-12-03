@@ -6,6 +6,7 @@ import sys, os, base64
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 from base import armar, cuenta_regresiva, ESQUELETO
 from modelos import MODELOS, txt, inv, mapa
+from album import agregar
 
 # ===== Datos del evento (se cambian acá) =====
 PLANILLA = "https://script.google.com/macros/s/AKfycbzArGCP5039Cz5DYVp2x0MlalYZIXTOuLe6k_MuO_kfyexb81nS2LKcoMXpEGZafqpq/exec"   # dirección /exec del programa de la planilla. Vacía = boceto (no guarda nada)
@@ -159,6 +160,7 @@ cuerpo = f"""<main>
 
 extra_js = r"""/* ===== Confirmación de la cena: sin link personal, cada uno completa sus datos ===== */
 const PLANILLA = "__PLANILLA__";
+INV.planilla = PLANILLA;   /* lo usa el álbum de fotos */
 const $$ = s => [...document.querySelectorAll(s)];
 const marcado = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || "";
 function verCampos(){
@@ -239,7 +241,8 @@ m = dict(
   extra_js=extra_js,
 )
 
-html = armar(m)   # sin álbum por ahora
+html = agregar(armar(m), sub="Durante la cena, subí acá tus fotos. Todas van a un mismo álbum de la Federación.")
+html = html.replace("Álbum de la fiesta", "Álbum de la cena")
 dest = sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "..")
 open(os.path.join(dest, "cena-federacion.html"), "w", encoding="utf8").write(ESQUELETO + html + "\n</body>\n</html>\n")
 print(len(html))
