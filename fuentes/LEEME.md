@@ -23,4 +23,4 @@ Copia de respaldo del código con el que se generan las páginas. No hace falta 
 - `cena.py`: genera `cena-federacion.html` (estilo del modelo Brindis, logo dorado `logo-fed-oro.png`). Los datos del evento y la dirección de la planilla (`PLANILLA`) están arriba de todo.
   Uso: `python3 cena.py ..`
 - Link general para todos; con `?n=Nombre` el sobre sale con el nombre de la persona.
-- `Codigo-cena.gs`: programa de la planilla. Hoja "Confirmaciones" (una fila por invitado) y hoja "Hospedaje" (una fila por persona que necesita hotel), lista para traer desde la app de rooming.
+- `Codigo-cena.gs`: programa de la planilla "Cena fin de año 2026 - Confirmaciones" (cuenta secretaria@federacionbomberos.org.ar). Hoja "Confirmaciones" (una fila por invitado) y hoja "Hospedaje" (una fila por persona que necesita hotel), lista para traer desde la app de rooming.

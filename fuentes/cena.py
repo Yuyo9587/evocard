@@ -8,7 +8,7 @@ from base import armar, cuenta_regresiva, ESQUELETO
 from modelos import MODELOS, txt, inv, mapa
 
 # ===== Datos del evento (se cambian acá) =====
-PLANILLA = ""   # dirección /exec del programa de la planilla. Vacía = boceto (no guarda nada)
+PLANILLA = "https://script.google.com/macros/s/AKfycbzArGCP5039Cz5DYVp2x0MlalYZIXTOuLe6k_MuO_kfyexb81nS2LKcoMXpEGZafqpq/exec"   # dirección /exec del programa de la planilla. Vacía = boceto (no guarda nada)
 LUGAR = "Club Progreso"
 DIRECCION = "Salto, Provincia de Buenos Aires"
 MAPA = "Club Progreso, Salto, Buenos Aires"
