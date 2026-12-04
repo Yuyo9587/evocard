@@ -74,9 +74,12 @@ section{padding-block:64px;text-align:center}
 /* Con foto: los nombres van arriba, sobre el cielo, y las caras quedan a la vista */
 #entrada.con-foto{align-items:start}
 #entrada.con-foto .foto{left:50%;right:auto;width:min(100%,480px);transform:translateX(-50%)}
-#entrada.con-foto .foto img{object-position:center 30%}
-#entrada.con-foto .entrada-txt{padding-top:calc(9vh + env(safe-area-inset-top,0px))}
-#entrada.con-foto .foto::after{background:linear-gradient(180deg,color-mix(in srgb, var(--fondo) 72%, transparent) 0%,color-mix(in srgb, var(--fondo) 45%, transparent) 45%,color-mix(in srgb, var(--fondo) 10%, transparent) 75%,transparent)}
+#entrada.con-foto .foto img{object-position:center 65%}
+#entrada.con-foto .entrada-txt{height:100%;width:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(5vh + env(safe-area-inset-top,0px)) 20px calc(7vh + env(safe-area-inset-bottom,0px))}
+#entrada.con-foto .nombres{font-size:clamp(2.4rem,min(12vw,8vh),4.4rem);white-space:nowrap}
+#entrada.con-foto .nombres .y{display:inline;font-size:.7em;margin-inline:.12em}
+#entrada.con-foto .nuestra{margin:8px 0 0;font-size:.85rem}
+#entrada.con-foto .foto::after{background:linear-gradient(180deg,color-mix(in srgb, var(--fondo) 70%, transparent) 0%,color-mix(in srgb, var(--fondo) 30%, transparent) 28%,transparent 45%)}
 #entrada.con-foto #ingresar{background:color-mix(in srgb, var(--fondo) 75%, transparent)}
 @media (prefers-reduced-motion: reduce){#entrada{transition:none}}
 
@@ -189,8 +192,8 @@ form .btn{width:100%}
 <div id="entrada">
   <div class="foto" id="fotoEntrada"></div>
   <div class="entrada-txt">
-    <h1 class="nombres">Sofía <span class="y">y</span> Santiago</h1>
-    <p class="nuestra">Nuestra boda</p>
+    <div><h1 class="nombres">Sofía <span class="y">y</span> Santiago</h1>
+    <p class="nuestra">Nuestra boda</p></div>
     <button class="btn" id="ingresar" type="button">Ingresar</button>
   </div>
 </div>
