@@ -419,6 +419,7 @@ const INV = {
   musica: "musica/sofia-santi.mp3",
   /* Fotos (links o nombres de archivo). Vacío = recuadro de muestra */
   fotoEntrada: "fotos/sofia-santi/entrada.jpg",  // fondo de la pantalla de entrada
+  cabezaEntrada: 0.40,  // altura de la cabeza en esa foto (0 = arriba, 1 = abajo): los nombres crecen hasta ahí
   fotoCuenta: "fotos/sofia-santi/cuenta-hd.jpg",  // foto grande con la cuenta regresiva
   fotoEntre: "",        // foto entre "¿Cuándo?" y el itinerario
   fotos: [],            // fotos de la tira (se deslizan)
@@ -476,6 +477,28 @@ llenarFoto($("#fotoCuenta"), INV.fotoCuenta, "Foto del book");
 llenarFoto(document.querySelector('[data-foto="1"]'), INV.fotoEntre, "Foto del book");
 llenarFoto(document.querySelector('[data-foto="final"]'), INV.fotoFinal, "Foto final");
 if(INV.fotoEntrada){ $("#fotoEntrada img").loading = "eager"; $("#entrada").classList.add("con-foto"); }
+
+/* Nombres de la entrada: lo más grandes posible sin tocar las cabezas de la foto */
+function ajustarNombres(){
+  const img = $("#fotoEntrada img"), n = $("#entrada .nombres");
+  if(!img || !img.naturalWidth || !INV.cabezaEntrada) return;
+  const caja = $("#fotoEntrada").getBoundingClientRect();
+  const k = Math.max(caja.width / img.naturalWidth, caja.height / img.naturalHeight), alto = img.naturalHeight * k;
+  const cabeza = caja.top + (caja.height - alto) * 0.65 + INV.cabezaEntrada * alto;   /* 0.65 = encuadre de la foto (object-position) */
+  n.style.fontSize = "";
+  for(let i = 0; i < 4; i++){
+    const r = n.getBoundingClientRect(), f = parseFloat(getComputedStyle(n).fontSize);
+    let nuevo = f * (cabeza - 10 - r.top) / r.height;
+    nuevo = Math.min(nuevo, f * (caja.width - 32) / Math.max(n.scrollWidth, 1));
+    n.style.fontSize = Math.max(34, Math.min(nuevo, 150)) + "px";
+  }
+}
+if(INV.fotoEntrada){
+  const im = $("#fotoEntrada img");
+  const listo = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(ajustarNombres);
+  im.complete ? listo() : im.addEventListener("load", listo);
+  window.addEventListener("resize", ajustarNombres);
+}
 
 /* Tira de fotos que se desliza */
 (function(){
