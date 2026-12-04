@@ -48,7 +48,7 @@ section{padding-block:64px;text-align:center}
 /* Bloques verdes */
 .verde{background:var(--verde);color:#fff}
 .verde .tit,.verde .bajada{color:#fff}
-.verde .texto{color:rgba(255,255,255,.88)}
+.verde .texto{color:rgba(255,255,255,.9)}
 .verde .ico{stroke:#fff}
 .frase{font-weight:500;font-size:1.12rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.55;max-width:26ch;margin:0 auto}
 
@@ -137,6 +137,14 @@ section{padding-block:64px;text-align:center}
 .faq details p{color:var(--suave);padding:0 2px 18px;font-size:.98rem}
 
 /* Regalos */
+.regalo-txt .texto{max-width:none;margin-top:12px;font-size:.95rem;line-height:1.55}
+.regalo-txt{max-width:520px;margin:6px auto 0;padding-inline:4px}
+.precios{margin:24px auto 0;max-width:340px;display:grid;gap:2px}
+.precios .chiquito{color:rgba(255,255,255,.85);margin-bottom:8px}
+.precio{display:flex;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.3)}
+.precio:last-child{border-bottom:0}
+.precio span{font-size:.92rem;opacity:.92}
+.precio b{font-weight:600;letter-spacing:.03em}
 .datos{margin:26px auto 0;max-width:400px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:20px 18px;text-align:left}
 .dato{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:9px;border-bottom:1px dashed rgba(255,255,255,.35)}
 .dato:last-of-type{border-bottom:0}
@@ -259,9 +267,12 @@ form .btn{width:100%}
       <div class="dia">
         <p class="dia-tit">Sábado 20 de marzo</p>
         <ol class="linea-tiempo">
+          <li><span class="circulo"><svg viewBox="0 0 24 24"><path d="M12 2v4M10 4h4M6 21V11l6-4 6 4v10M4 21h16M10 21v-5h4v5"/></svg></span>
+            <div><h3>Ceremonia religiosa</h3><p>Iglesia · Dirección a confirmar</p><p class="hora">15:00 hs</p>
+            <a class="btn chico" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Iglesia">Cómo llegar</a></div></li>
           <li><span class="circulo"><svg viewBox="0 0 24 24"><path d="M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v7M8 21h8"/></svg></span>
-            <div><h3>¡Boda!</h3><p>Salón · Dirección a confirmar</p><p class="hora">18:00 hs</p>
-            <a class="btn chico" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Sal%C3%B3n%20de%20fiestas">Cómo llegar</a></div></li>
+            <div><h3>¡Fiesta!</h3><p>Quinta · Dirección a confirmar</p><p class="hora">17:00 hs</p>
+            <a class="btn chico" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Quinta">Cómo llegar</a></div></li>
           <li><span class="circulo"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 6 9 9 0 1 1-9-6z"/></svg></span>
             <div><h3>Cierre</h3><p class="hora">01:00 hs</p></div></li>
         </ol>
@@ -319,9 +330,17 @@ form .btn{width:100%}
     <div class="wrap">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>
       <h2 class="tit">Regalos</h2>
-      <p class="texto">Nuestro deseo es compartir este día tan especial con ustedes y celebrarlo juntos. Por eso, el regalo que les proponemos es que nos ayuden a hacerlo posible, aportando entre todos el valor de su cubierto.</p>
-      <p class="texto">Les pedimos que, una vez realizada la transferencia, nos envíen el comprobante para poder confirmar su asistencia.</p>
-      <p class="texto">Y si además desean hacernos algún otro regalito, pueden hacerlo a través de la misma cuenta. ❤️</p>
+      <div class="regalo-txt">
+        <p class="texto">Nuestro deseo es compartir este día tan especial con ustedes y celebrarlo juntos. Por eso, el regalo que les proponemos es que nos ayuden a hacerlo posible, aportando entre todos el valor de su cubierto.</p>
+        <p class="texto">Les pedimos que, una vez realizada la transferencia, nos envíen el comprobante para poder confirmar su asistencia.</p>
+        <p class="texto">Y si además desean hacernos algún otro regalito, pueden hacerlo a través de la misma cuenta. ❤️</p>
+      </div>
+      <div class="precios" aria-label="Valor del cubierto">
+        <p class="chiquito">Valor del cubierto</p>
+        <div class="precio"><span>Desde 8 años</span><b>$125.000</b></div>
+        <div class="precio"><span>De 3 a 8 años</span><b>$62.500</b></div>
+        <div class="precio"><span>Menores de 3 años</span><b>Sin cargo</b></div>
+      </div>
       <button class="btn blanco" type="button" id="verDatos" aria-expanded="false" aria-controls="datos" style="margin-top:26px">Ver datos</button>
       <div class="datos" id="datos" hidden>
         <div class="dato"><span>Titular</span><b>Sofía Apellido</b></div>
@@ -411,10 +430,10 @@ form .btn{width:100%}
    1) DATOS DE LA INVITACIÓN
    ================================================================ */
 const INV = {
-  fechaEvento: "2027-03-20T18:00:00-03:00",
+  fechaEvento: "2027-03-20T15:00:00-03:00",
   fechaFin: "2027-03-21T01:00:00-03:00",
   titulo: "Casamiento de Sofía y Santiago",
-  lugarAgenda: "Salón (a confirmar)",
+  lugarAgenda: "Iglesia (a confirmar)",
   /* Canción que suena al ingresar */
   musica: "musica/sofia-santi.mp3",
   /* Fotos (links o nombres de archivo). Vacío = recuadro de muestra */
@@ -570,6 +589,7 @@ else $("#linkComprobante").addEventListener("click", e => { e.preventDefault(); 
 /* ===== Confirmación: genérica, persona por persona ===== */
 const RESPUESTAS = ["Confirmo y ya transferí", "Confirmo y ahora transfiero", "No podré asistir"];
 const MENUS = ["Ninguna", "Vegetariano", "Vegano", "Celíaco", "Otra (la aclaro en el mensaje)"];
+const EDADES = ["Adulto (8 años o más)", "Niño de 3 a 8 años", "Menor de 3 años"];
 $("#cant").innerHTML = Array.from({length: INV.maxPersonas}, (_, i) => `<option value="${i + 1}">${i + 1} ${i ? "personas" : "persona"}</option>`).join("");
 function armarPersonas(){
   const caja = $("#personas"), n = Number($("#cant").value), previas = leerPersonas();
@@ -580,6 +600,7 @@ function armarPersonas(){
     div.innerHTML = `<p class="persona-tit">Invitado ${i + 1}</p>
       <div class="dos"><input type="text" class="p-nombre" maxlength="40" placeholder="Nombre *" aria-label="Nombre del invitado ${i + 1}" autocomplete="${i ? "off" : "given-name"}">
       <input type="text" class="p-apellido" maxlength="40" placeholder="Apellido" aria-label="Apellido del invitado ${i + 1}" autocomplete="${i ? "off" : "family-name"}"></div>
+      <fieldset><legend>Edad</legend>${EDADES.map((e, k) => `<label class="opcion"><input type="radio" name="edad${i}" value="${e}"${(p.edad || EDADES[0]) === e ? " checked" : ""}> ${e}</label>`).join("")}</fieldset>
       <div class="campo"><label for="menu${i}">¿Alguna limitación en la alimentación?</label><select id="menu${i}" class="p-menu">${MENUS.map(m => `<option>${m}</option>`).join("")}</select></div>
       <fieldset><legend>¿Confirmás tu asistencia?</legend>${RESPUESTAS.map((r, k) => `<label class="opcion"><input type="radio" name="resp${i}" value="${r}"${p.respuesta === r ? " checked" : ""}> ${r}</label>`).join("")}</fieldset>`;
     caja.appendChild(div);
@@ -590,7 +611,7 @@ function armarPersonas(){
 function leerPersonas(){
   return [...document.querySelectorAll("#personas .persona")].map((d, i) => ({
     nombre: d.querySelector(".p-nombre").value.trim(), apellido: d.querySelector(".p-apellido").value.trim(),
-    menu: d.querySelector(".p-menu").value, respuesta: (d.querySelector(`input[name="resp${i}"]:checked`) || {}).value || ""
+    menu: d.querySelector(".p-menu").value, edad: (d.querySelector(`input[name="edad${i}"]:checked`) || {}).value || EDADES[0], respuesta: (d.querySelector(`input[name="resp${i}"]:checked`) || {}).value || ""
   }));
 }
 $("#cant").addEventListener("change", armarPersonas);
@@ -615,7 +636,7 @@ $("#rsvp").addEventListener("submit", async e => {
     }catch(x){ err.textContent = x.message || "No se pudo enviar. Revisá tu conexión e intentá de nuevo."; boton.disabled = false; boton.textContent = "Confirmar"; return; }
   } else if(INV.whatsapp){
     const lineas = [`¡Hola! Respuesta para ${INV.titulo}`, `Grupo: ${grupo}`,
-      ...personas.map((p, i) => `${i + 1}. ${p.nombre} ${p.apellido} · ${p.respuesta}${p.menu !== MENUS[0] ? " · Menú: " + p.menu : ""}`),
+      ...personas.map((p, i) => `${i + 1}. ${p.nombre} ${p.apellido} · ${p.edad} · ${p.respuesta}${p.menu !== MENUS[0] ? " · Menú: " + p.menu : ""}`),
       datos.cancion ? "🎵 Canción: " + datos.cancion : "", datos.mensaje];
     window.open(`https://wa.me/${INV.whatsapp}?text=${encodeURIComponent(lineas.filter(Boolean).join("\n"))}`, "_blank", "noopener");
   }
