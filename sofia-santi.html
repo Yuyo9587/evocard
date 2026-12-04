@@ -71,6 +71,11 @@ section{padding-block:64px;text-align:center}
 .nombres .y{display:block;font-size:.55em;color:var(--dorado);line-height:1.2}
 .nuestra{font-weight:500;font-size:1rem;letter-spacing:.42em;text-transform:uppercase;color:var(--dorado);margin:18px 0 34px;padding-left:.42em}
 #ingresar{background:transparent;border:1px solid var(--verde);color:var(--verde)}
+/* Con foto: los nombres van arriba, sobre el cielo, y las caras quedan a la vista */
+#entrada.con-foto{align-items:start}
+#entrada.con-foto .entrada-txt{padding-top:calc(9vh + env(safe-area-inset-top,0px))}
+#entrada.con-foto .foto::after{background:linear-gradient(180deg,color-mix(in srgb, var(--fondo) 72%, transparent) 0%,color-mix(in srgb, var(--fondo) 45%, transparent) 45%,color-mix(in srgb, var(--fondo) 10%, transparent) 75%,transparent)}
+#entrada.con-foto #ingresar{background:color-mix(in srgb, var(--fondo) 75%, transparent)}
 @media (prefers-reduced-motion: reduce){#entrada{transition:none}}
 
 /* Foto con cuenta regresiva */
@@ -408,7 +413,7 @@ const INV = {
   /* Canción que suena al ingresar */
   musica: "musica/sofia-santi.mp3",
   /* Fotos (links o nombres de archivo). Vacío = recuadro de muestra */
-  fotoEntrada: "",      // fondo de la pantalla de entrada
+  fotoEntrada: "fotos/sofia-santi/entrada.jpg",  // fondo de la pantalla de entrada
   fotoCuenta: "",       // foto grande con la cuenta regresiva
   fotoEntre: "",        // foto entre "¿Cuándo?" y el itinerario
   fotos: [],            // fotos de la tira (se deslizan)
@@ -465,7 +470,7 @@ llenarFoto($("#fotoEntrada"), INV.fotoEntrada, "Foto de fondo");
 llenarFoto($("#fotoCuenta"), INV.fotoCuenta, "Foto del book");
 llenarFoto(document.querySelector('[data-foto="1"]'), INV.fotoEntre, "Foto del book");
 llenarFoto(document.querySelector('[data-foto="final"]'), INV.fotoFinal, "Foto final");
-if(INV.fotoEntrada){ $("#fotoEntrada img").loading = "eager"; }
+if(INV.fotoEntrada){ $("#fotoEntrada img").loading = "eager"; $("#entrada").classList.add("con-foto"); }
 
 /* Tira de fotos que se desliza */
 (function(){
