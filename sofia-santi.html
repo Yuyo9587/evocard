@@ -123,7 +123,7 @@ section{padding-block:64px;text-align:center}
 .carrusel{position:relative;margin-top:28px}
 .pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:10px;padding-inline:24px;scroll-padding-inline:24px}
 .pista::-webkit-scrollbar{display:none}
-.pista .foto{flex:0 0 82%;aspect-ratio:4/5;scroll-snap-align:center;border-radius:2px}
+.pista .foto{flex:0 0 82%;aspect-ratio:2/3;scroll-snap-align:center;border-radius:2px}
 .flecha{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px -8px rgba(60,45,25,.45)}
 .flecha svg{width:18px;height:18px;stroke:var(--verde);fill:none;stroke-width:1.8}
 .flecha.izq{left:10px}.flecha.der{right:10px}
@@ -445,7 +445,7 @@ const INV = {
   cabezaEntrada: 0.40,  // altura de la cabeza en esa foto (0 = arriba, 1 = abajo): los nombres crecen hasta ahí
   fotoCuenta: "fotos/sofia-santi/cuenta-hd.jpg",  // foto grande con la cuenta regresiva
   fotoEntre: "fotos/sofia-santi/anillo.jpg",  // foto entre "¿Cuándo?" y el itinerario
-  fotos: [],            // fotos de la tira (se deslizan)
+  fotos: ["fotos/sofia-santi/tira-1.jpg", "fotos/sofia-santi/tira-2.jpg", "fotos/sofia-santi/tira-3.jpg", "fotos/sofia-santi/tira-4.jpg", "fotos/sofia-santi/tira-5.jpg"],  // fotos de la tira (se deslizan), en orden
   fotoFinal: "fotos/sofia-santi/final.jpg",  // foto antes de la firma
   /* Link para mandar el comprobante (WhatsApp, formulario o mail). Ej: https://wa.me/5491112345678 */
   comprobante: "",
