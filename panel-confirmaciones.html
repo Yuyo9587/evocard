@@ -90,6 +90,7 @@ main{padding-block:20px 48px;display:grid;gap:20px}
 .est.ya{background:var(--ok-s);color:var(--ok)}
 .est.falta{background:var(--esp-s);color:var(--esp)}
 .est.no{background:var(--no-s);color:var(--no)}
+.menu-esp{font-weight:600;color:var(--verde)}
 .msg{background:var(--crema);border-radius:6px;padding:8px 10px;font-size:.9rem;font-style:italic}
 .g-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--linea)}
 .check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.9rem}
@@ -155,6 +156,7 @@ main{padding-block:20px 48px;display:grid;gap:20px}
         <button class="chip" type="button" data-f="van" aria-pressed="false">Van</button>
         <button class="chip" type="button" data-f="falta" aria-pressed="false">Falta transferir</button>
         <button class="chip" type="button" data-f="sincomp" aria-pressed="false">Sin comprobante</button>
+        <button class="chip" type="button" data-f="menu" aria-pressed="false">Menú especial</button>
         <button class="chip" type="button" data-f="no" aria-pressed="false">No van</button>
       </div>
     </div>
@@ -240,6 +242,7 @@ function grupos(){
     return g;
   }).sort((a, b) => a.fecha < b.fecha ? 1 : -1);
 }
+const menuEspecial = p => { const m = sinComilla(p.menu); return !!m && !/^ninguna?$/i.test(m) && p.respuesta !== NO_VA; };
 const tipoEdad = e => EDAD_BEBE.test(e) ? "bebe" : EDAD_NINO.test(e) ? "nino" : "adulto";
 
 function pintarResumen(){
@@ -266,6 +269,7 @@ function pasaFiltro(g){
   if(filtro === "no") return g.van === 0;
   if(filtro === "falta") return g.falta > 0;
   if(filtro === "sincomp") return g.van > 0 && !g.comprobante;
+  if(filtro === "menu") return g.personas.some(menuEspecial);
   return true;
 }
 const fechaCorta = iso => { try{ return new Date(iso).toLocaleDateString("es-AR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }); }catch(e){ return ""; } };
@@ -279,8 +283,8 @@ function pintarGrupos(){
       <ul class="personas">${g.personas.map(p => {
         const cls = p.respuesta === NO_VA ? "no" : p.respuesta === FALTA ? "falta" : "ya";
         const txt = p.respuesta === NO_VA ? "No va" : p.respuesta === FALTA ? "Falta transferir" : "Ya transfirió";
-        const menu = sinComilla(p.menu); const extra = [sinComilla(p.edad), menu && !/^ninguna?$/i.test(menu) ? "Menú: " + menu : ""].filter(Boolean).join(" · ");
-        return `<li><span class="n">${esc(sinComilla(p.nombre))} ${esc(sinComilla(p.apellido))}</span><span class="est ${cls}">${txt}</span>${extra ? `<span class="d">${esc(extra)}</span>` : ""}</li>`;
+        const menu = sinComilla(p.menu); const extra = [esc(sinComilla(p.edad)), menu && !/^ninguna?$/i.test(menu) ? `<b class="menu-esp">Menú: ${esc(menu)}</b>` : ""].filter(Boolean).join(" · ");
+        return `<li><span class="n">${esc(sinComilla(p.nombre))} ${esc(sinComilla(p.apellido))}</span><span class="est ${cls}">${txt}</span>${extra ? `<span class="d">${extra}</span>` : ""}</li>`;
       }).join("")}</ul>
       ${g.mensaje ? `<p class="msg">“${esc(g.mensaje)}”</p>` : ""}
       <div class="g-pie">
