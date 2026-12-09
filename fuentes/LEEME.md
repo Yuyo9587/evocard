@@ -26,3 +26,8 @@ Copia de respaldo del código con el que se generan las páginas. No hace falta 
 - `Codigo-cena.gs`: programa de la planilla "Cena fin de año 2026 - Confirmaciones" (cuenta secretaria@federacionbomberos.org.ar). Hoja "Confirmaciones" (una fila por invitado) y hoja "Hospedaje" (una fila por persona que necesita hotel), lista para traer desde la app de rooming.
 - Álbum de fotos: la invitación tiene la sección "Compartí tus fotos"; el QR de las mesas (`fed/QR-fotos-cena-Federacion.png`) abre `cena-federacion.html?album`. Las fotos van a la carpeta de Drive "Cena fin de año 2026 - Fotos" de secretaría (programa publicado: versión 2).
 - Envío por mail: menú "Invitación" de la planilla (hoja Invitados). La lista de contactos NO se sube a este repositorio (es público).
+
+## Invitaciones genéricas (un link para todos)
+Para invitaciones sin código por invitado (por ejemplo `sofia-santi.html`), la invitación manda la acción `confirmarGrupo` y `Codigo.gs` guarda una fila por persona en la hoja **Confirmaciones** (grupo, nombre, apellido, edad, menú, respuesta, mensaje, comprobante).
+Los novios lo ven en **`panel-confirmaciones.html`**: cuántos van por edad, quién ya transfirió, comprobantes recibidos, total de cubiertos (usa `precio_adulto` y `precio_nino` de la hoja Config), mensajes y fotos.
+Si la planilla ya estaba instalada, alcanza con pegar el `Codigo.gs` nuevo, volver a ejecutar `configurar` y publicar una nueva versión de la implementación.

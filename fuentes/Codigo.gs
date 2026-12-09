@@ -8,6 +8,7 @@
  *   2. Extensiones > Apps Script. Borrá lo que hay y pegá TODO este archivo.
  *   3. Elegí la función "configurar" arriba y tocá Ejecutar (la primera vez pide permisos).
  *      Después elegí "autorizarAlbum" y tocá Ejecutar (permiso de Google Drive para el álbum de fotos).
+ *      (Si la planilla ya estaba instalada, volvé a ejecutar "configurar": agrega la hoja Confirmaciones sin tocar lo demás.)
  *   4. Implementar > Nueva implementación > Aplicación web.
  *      Ejecutar como: Yo. Quién tiene acceso: Cualquier persona.
  *   5. Copiá la dirección que termina en /exec: esa va en el panel y en la invitación.
@@ -20,6 +21,11 @@ const HOJA_CONFIG = 'Config';
 const COLUMNAS = ['codigo', 'nombre', 'identificador', 'categoria', 'lugares', 'tipo',
   'estado', 'cantidad', 'menu', 'traslado', 'mensaje', 'respondido', 'enviada'];
 // estado: pendiente | confirmado | no_asiste      tipo: completo | solo_fiesta
+
+// Invitaciones genéricas (un mismo link para todos): cada respuesta trae varias personas y se guarda una fila por persona.
+const HOJA_CONFIRMACIONES = 'Confirmaciones';
+const COLS_CONF = ['grupo_id', 'fecha', 'grupo', 'nombre', 'apellido', 'edad', 'menu', 'respuesta', 'mensaje', 'comprobante'];
+const MAX_PERSONAS = 20;
 
 /* ---------- Puesta en marcha (se ejecuta una sola vez) ---------- */
 function configurar() {
@@ -42,6 +48,16 @@ function configurar() {
     cfg.appendRow(['album_abierto', 'si']);
     cfg.setFrozenRows(1);
   }
+  let conf = ss.getSheetByName(HOJA_CONFIRMACIONES);
+  if (!conf) conf = ss.insertSheet(HOJA_CONFIRMACIONES);
+  if (conf.getLastRow() === 0) {
+    conf.appendRow(COLS_CONF);
+    conf.setFrozenRows(1);
+    conf.getRange(1, 1, 1, COLS_CONF.length).setFontWeight('bold');
+  }
+  const c0 = leerConfig();
+  if (c0.precio_adulto === undefined) guardarConfig('precio_adulto', '');   // valor del cubierto (opcional, lo usa el panel)
+  if (c0.precio_nino === undefined) guardarConfig('precio_nino', '');
   const hoja1 = ss.getSheetByName('Hoja 1') || ss.getSheetByName('Sheet1');
   if (hoja1 && hoja1.getLastRow() === 0 && ss.getSheets().length > 2) ss.deleteSheet(hoja1);
   Logger.log('Listo. La clave del panel está en la hoja Config: ' + leerConfig().clave_panel);
@@ -74,6 +90,7 @@ function atender(p) {
   if (accion === 'invitado') return { invitado: publico(buscarPorCodigo(p.codigo)) };
   if (accion === 'confirmar') return { invitado: publico(confirmar(p)) };
   if (accion === 'subirFoto') return subirFoto(p);
+  if (accion === 'confirmarGrupo') return { grupo_id: confirmarGrupo(p) };
 
   // Acciones del panel: necesitan la clave
   const cfg = leerConfig();
@@ -84,6 +101,9 @@ function atender(p) {
   if (accion === 'importar') return { agregados: importar(p.invitados || []) };
   if (accion === 'enviada') { marcar(p.codigo, { enviada: 'si' }); return {}; }
   if (accion === 'fotos') return listarFotos();
+  if (accion === 'grupos') return { evento: datosPublicosEvento(), precios: { adulto: Number(cfg.precio_adulto) || 0, nino: Number(cfg.precio_nino) || 0 }, filas: leerConfirmaciones() };
+  if (accion === 'comprobante') { marcarComprobante(p.grupo_id, p.valor); return {}; }
+  if (accion === 'borrarGrupo') { borrarGrupo(p.grupo_id); return {}; }
   throw new Error('Acción desconocida: ' + accion);
 }
 
@@ -228,6 +248,69 @@ function borrar(codigo) {
   const fila = filaDe(codigo);
   if (fila < 0) throw new Error('No existe el invitado ' + codigo);
   hojaInvitados().deleteRow(fila);
+}
+
+/* ---------- Confirmaciones de invitaciones genéricas ---------- */
+function hojaConfirmaciones() {
+  const h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_CONFIRMACIONES);
+  if (!h) throw new Error('Falta la hoja Confirmaciones. Ejecutá la función configurar.');
+  return h;
+}
+
+function confirmarGrupo(p) {
+  if (!datosPublicosEvento().respuestas_abiertas) throw new Error('Las confirmaciones ya están cerradas. Escribiles a los anfitriones.');
+  const grupo = limpiar(p.grupo, 80);
+  if (!grupo) throw new Error('Falta el nombre del grupo o familia.');
+  const personas = Array.isArray(p.personas) ? p.personas.slice(0, MAX_PERSONAS) : [];
+  if (!personas.length) throw new Error('Falta cargar al menos una persona.');
+  const mensaje = [p.cancion ? 'Canción: ' + limpiar(p.cancion, 100) : '', limpiar(p.mensaje, 500)].filter(String).join(' · ');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const id = crearCodigo(6), fecha = new Date();
+    const filas = personas.map(function (x, i) {
+      const nombre = limpiar(x && x.nombre, 40);
+      if (!nombre) throw new Error('Falta el nombre del invitado ' + (i + 1) + '.');
+      return [id, fecha, grupo, nombre, limpiar(x.apellido, 40), limpiar(x.edad, 40), limpiar(x.menu, 60),
+        limpiar(x.respuesta, 60), i === 0 ? mensaje : '', ''];
+    });
+    const h = hojaConfirmaciones();
+    h.getRange(h.getLastRow() + 1, 1, filas.length, COLS_CONF.length).setValues(filas);
+    return id;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function leerConfirmaciones() {
+  const valores = hojaConfirmaciones().getDataRange().getValues();
+  const cab = valores[0];
+  return valores.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
+    const o = {};
+    cab.forEach(function (c, i) { o[c] = r[i] instanceof Date ? r[i].toISOString() : r[i]; });
+    return o;
+  });
+}
+
+function filasDelGrupo(id) {
+  const g = String(id || '').trim();
+  if (!g) throw new Error('Falta el grupo.');
+  const col = hojaConfirmaciones().getRange(1, 1, Math.max(1, hojaConfirmaciones().getLastRow()), 1).getValues();
+  const filas = [];
+  for (let i = 1; i < col.length; i++) if (String(col[i][0]) === g) filas.push(i + 1);
+  if (!filas.length) throw new Error('No existe esa confirmación.');
+  return filas;
+}
+
+function marcarComprobante(id, valor) {
+  const h = hojaConfirmaciones(), col = COLS_CONF.indexOf('comprobante') + 1;
+  const v = String(valor) === 'si' ? 'si' : '';
+  filasDelGrupo(id).forEach(function (f) { h.getRange(f, col).setValue(v); });
+}
+
+function borrarGrupo(id) {
+  const h = hojaConfirmaciones();
+  filasDelGrupo(id).reverse().forEach(function (f) { h.deleteRow(f); });
 }
 
 /* ---------- Álbum de fotos (carpeta de Google Drive del evento) ---------- */

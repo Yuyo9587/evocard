@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel de confirmaciones · Evocard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* Panel para invitaciones genéricas (un link para todos, confirmación persona por persona). */
+:root{
+  --fondo:#FBF8F2; --crema:#F3ECE0; --sup:#FFFFFF; --verde:#709775; --verde-s:#E6EEE6; --dorado:#B8924F; --texto:#5A4B39; --suave:#8A7B68; --linea:#E8DFD0;
+  --ok:#4D7F55; --ok-s:#E3EFE4; --esp:#9A6A12; --esp-s:#FBF0D9; --no:#9A3B33; --no-s:#F6E2DF;
+  --f:"Jost","Segoe UI",system-ui,sans-serif; --f-c:"Great Vibes",cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto)}
+body{font-family:var(--f);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--verde);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+
+header{background:var(--sup);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+@media (max-width:640px){header{position:static}.barra .btn{padding:7px 10px;font-size:.84rem}.nombres{font-size:1.7rem}}
+.barra{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.nombres{font-family:var(--f-c);font-size:2rem;line-height:1;color:var(--texto)}
+.sub{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dorado);font-weight:500}
+.modo{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--esp-s);color:var(--esp)}
+.modo.real{background:var(--ok-s);color:var(--ok)}
+.espacio{flex:1}
+.btn{border:1px solid var(--linea);background:var(--sup);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:.9rem}
+.btn.main{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.chico{padding:5px 10px;font-size:.82rem}
+.btn.peligro{color:var(--no);border-color:color-mix(in srgb, var(--no) 35%, var(--linea))}
+.btn[disabled]{opacity:.55;cursor:default}
+
+main{padding-block:20px 48px;display:grid;gap:20px}
+.caja{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:18px}
+.conexion h2{font-size:1.1rem;font-weight:500;margin-bottom:4px}
+.muted{color:var(--suave)}
+.campos{display:grid;gap:12px;margin-top:14px;grid-template-columns:1fr 220px}
+@media (max-width:640px){.campos{grid-template-columns:1fr}}
+.f{display:grid;gap:4px}
+.f label{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dorado)}
+.f input{border:1px solid var(--linea);border-radius:6px;padding:10px 12px;background:#fff}
+.f small{color:var(--suave);font-size:.8rem}
+.fila-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.aviso{margin-top:12px;padding:10px 12px;border-radius:6px;background:var(--no-s);color:var(--no);font-size:.9rem}
+.aviso.bien{background:var(--ok-s);color:var(--ok)}
+
+/* Resumen */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:14px 16px;display:grid;gap:2px}
+.tile .k{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}
+.tile .v{font-size:2rem;font-weight:400;line-height:1.15;color:var(--texto);font-variant-numeric:tabular-nums}
+.tile .s{font-size:.86rem;color:var(--suave)}
+.tile.destacado{background:var(--verde);border-color:var(--verde);color:#fff}
+.tile.destacado .k,.tile.destacado .s{color:rgba(255,255,255,.85)}
+.tile.destacado .v{color:#fff}
+
+/* Pestañas */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--linea);overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--suave);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--texto);border-bottom-color:var(--verde)}
+.cnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--crema);font-size:.75rem;text-align:center}
+
+.herr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.herr input[type=search]{flex:1;min-width:200px;border:1px solid var(--linea);border-radius:6px;padding:9px 12px;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--linea);background:var(--sup);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:.86rem}
+.chip[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#fff}
+
+/* Tarjetas por grupo */
+.grupos{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.grupo{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.g-cab{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.g-cab h3{font-size:1.08rem;font-weight:500}
+.g-cab time{font-size:.78rem;color:var(--suave);white-space:nowrap}
+.personas{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.personas li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding-bottom:6px;border-bottom:1px dashed var(--linea)}
+.personas li:last-child{border-bottom:0;padding-bottom:0}
+.personas .n{font-weight:500}
+.personas .d{grid-column:1/-1;font-size:.84rem;color:var(--suave)}
+.est{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;align-self:start}
+.est.ya{background:var(--ok-s);color:var(--ok)}
+.est.falta{background:var(--esp-s);color:var(--esp)}
+.est.no{background:var(--no-s);color:var(--no)}
+.msg{background:var(--crema);border-radius:6px;padding:8px 10px;font-size:.9rem;font-style:italic}
+.g-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--linea)}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.9rem}
+.check input{width:18px;height:18px;accent-color:var(--verde)}
+.vacio{text-align:center;padding:40px 16px;color:var(--suave)}
+
+.mensajes{display:grid;gap:10px}
+.mensaje{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:14px 16px}
+.mensaje p{font-style:italic}
+.mensaje small{display:block;margin-top:6px;color:var(--suave)}
+
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.galeria a{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--crema)}
+.galeria img{width:100%;height:100%;object-fit:cover;display:block}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--texto);color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;z-index:20;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap barra">
+    <div>
+      <p class="nombres" id="evNombre">Panel</p>
+      <p class="sub">Confirmaciones</p>
+    </div>
+    <span class="modo" id="modo">Ejemplo</span>
+    <span class="espacio"></span>
+    <button class="btn" type="button" id="btnActualizar">Actualizar</button>
+    <button class="btn" type="button" id="btnExcel">Bajar a Excel</button>
+    <button class="btn" type="button" id="btnConexion">Conexión</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="caja conexion" id="conexion" hidden>
+    <h2>Conectar con la planilla del evento</h2>
+    <p class="muted">Pegá la dirección de la planilla y la clave del panel. Quedan guardadas en este celular o compu.</p>
+    <div class="campos">
+      <div class="f"><label for="cfgUrl">Dirección de la planilla</label><input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"><small>Es la dirección que termina en /exec.</small></div>
+      <div class="f"><label for="cfgClave">Clave del panel</label><input id="cfgClave" type="text" autocomplete="off" placeholder="Está en la hoja Config"></div>
+    </div>
+    <div class="fila-btns">
+      <button class="btn main" type="button" id="btnConectar">Conectar</button>
+      <button class="btn" type="button" id="btnDemo">Ver con datos de ejemplo</button>
+      <button class="btn" type="button" id="btnLink" hidden>Copiar link directo del panel</button>
+    </div>
+    <p class="aviso" id="cfgAviso" hidden></p>
+  </section>
+
+  <section class="tiles" id="tiles" aria-live="polite"></section>
+
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-grupos" aria-selected="true" aria-controls="pane-grupos">Confirmaciones<span class="cnt" id="cntGrupos"></span></button>
+    <button role="tab" id="tab-mensajes" aria-selected="false" aria-controls="pane-mensajes">Mensajes<span class="cnt" id="cntMsg"></span></button>
+    <button role="tab" id="tab-fotos" aria-selected="false" aria-controls="pane-fotos">Fotos<span class="cnt" id="cntFotos"></span></button>
+  </nav>
+
+  <section id="pane-grupos" role="tabpanel" aria-labelledby="tab-grupos" style="display:grid;gap:14px">
+    <div class="herr">
+      <input type="search" id="buscar" placeholder="Buscar por nombre o familia" aria-label="Buscar">
+      <div class="chips" id="filtros">
+        <button class="chip" type="button" data-f="todos" aria-pressed="true">Todos</button>
+        <button class="chip" type="button" data-f="van" aria-pressed="false">Van</button>
+        <button class="chip" type="button" data-f="falta" aria-pressed="false">Falta transferir</button>
+        <button class="chip" type="button" data-f="sincomp" aria-pressed="false">Sin comprobante</button>
+        <button class="chip" type="button" data-f="no" aria-pressed="false">No van</button>
+      </div>
+    </div>
+    <div class="grupos" id="grupos"></div>
+  </section>
+
+  <section id="pane-mensajes" role="tabpanel" aria-labelledby="tab-mensajes" hidden>
+    <div class="mensajes" id="mensajes"></div>
+  </section>
+
+  <section id="pane-fotos" role="tabpanel" aria-labelledby="tab-fotos" hidden style="display:grid;gap:12px">
+    <p class="muted" id="fotosInfo"></p>
+    <div class="galeria" id="galeria"></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const sinComilla = t => String(t == null ? "" : t).replace(/^'/, "");
+const plata = n => "$" + Math.round(n).toLocaleString("es-AR");
+
+/* Respuestas posibles (las mismas que la invitación) */
+const NO_VA = "No podré asistir", YA = "Confirmo y ya transferí", FALTA = "Confirmo y ahora transfiero";
+const EDAD_ADULTO = /adulto/i, EDAD_NINO = /3 a 8/, EDAD_BEBE = /menor/i;
+
+/* ===== Datos de ejemplo ===== */
+const Demo = {
+  evento: { nombre: "Sofía y Santiago" }, precios: { adulto: 125000, nino: 62500 },
+  filas: (() => {
+    const f = []; let n = 0;
+    const g = (grupo, dias, personas, mensaje, comp) => { const id = "D" + (++n); const fecha = new Date(Date.now() - dias * 864e5).toISOString();
+      personas.forEach((p, i) => f.push({ grupo_id:id, fecha, grupo, nombre:p[0], apellido:p[1], edad:p[2], menu:p[3] || "Ninguna", respuesta:p[4], mensaje: i ? "" : (mensaje || ""), comprobante: comp ? "si" : "" })); };
+    const A = "Adulto (8 años o más)", N = "Niño de 3 a 8 años", B = "Menor de 3 años";
+    g("Flia. Pérez", 6, [["Ana","Pérez",A,"",YA],["Juan","Pérez",A,"",YA],["Tomi","Pérez",N,"Celíaco",YA]], "¡Felicidades! Los queremos mucho.", true);
+    g("Tía Marta", 5, [["Marta","Gómez",A,"Vegetariano",FALTA]], "Mi sobrina hermosa, qué alegría.");
+    g("Los López", 4, [["Lucía","López",A,"",NO_VA],["Martín","López",A,"",NO_VA]], "Estamos de viaje, los vamos a extrañar. ¡Que sea hermoso!");
+    g("Amigos del club", 3, [["Nico","Ruiz",A,"",YA],["Caro","Díaz",A,"Vegano",YA]], "", false);
+    g("Flia. Vorsic", 2, [["Pablo","Vorsic",A,"",FALTA],["Laura","Vorsic",A,"",FALTA],["Benja","Vorsic",B,"",FALTA]], "¡Allá estaremos!");
+    g("Juli y Fede", 1, [["Julieta","Acosta",A,"",YA],["Federico","Paz",A,"",YA]], "", true);
+    return f;
+  })()
+};
+
+/* ===== Conexión con la planilla ===== */
+let cfg = { url:"", clave:"" };
+const Conexion = {
+  get real(){ return !!(cfg.url && cfg.clave); },
+  async pedir(datos){
+    if(!this.real) return this.demo(datos);
+    let r;
+    try{ r = await fetch(cfg.url, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ clave: cfg.clave }, datos)) }); }
+    catch(e){ throw new Error("No se pudo conectar con la planilla. Revisá la dirección y tu conexión a internet."); }
+    let j; try{ j = await r.json(); }catch(e){ throw new Error("La planilla respondió algo inesperado. Revisá que la dirección termine en /exec."); }
+    if(!j.ok) throw new Error(j.error || "La planilla devolvió un error.");
+    return j;
+  },
+  demo(d){
+    if(d.accion === "grupos") return Promise.resolve({ ok:true, evento: Demo.evento, precios: Demo.precios, filas: Demo.filas.map(x => Object.assign({}, x)) });
+    if(d.accion === "comprobante"){ Demo.filas.forEach(x => { if(x.grupo_id === d.grupo_id) x.comprobante = d.valor === "si" ? "si" : ""; }); return Promise.resolve({ ok:true }); }
+    if(d.accion === "borrarGrupo"){ Demo.filas = Demo.filas.filter(x => x.grupo_id !== d.grupo_id); return Promise.resolve({ ok:true }); }
+    if(d.accion === "fotos") return Promise.resolve({ ok:true, fotos:[], carpeta:"", demo:true });
+    return Promise.reject(new Error("Acción desconocida"));
+  }
+};
+function guardarCfg(){ try{ localStorage.setItem("evocard-panel-confirmaciones", JSON.stringify(cfg)); }catch(e){} }
+function leerCfg(){
+  try{ const c = JSON.parse(localStorage.getItem("evocard-panel-confirmaciones") || "null"); if(c) cfg = Object.assign(cfg, c); }catch(e){}
+  /* Link directo: panel-confirmaciones.html#u=…&k=… (lo arma el botón "Copiar link directo") */
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.get("u") && h.get("k")){ cfg.url = h.get("u"); cfg.clave = h.get("k"); guardarCfg(); history.replaceState(null, "", location.pathname + location.search); }
+}
+
+/* ===== Estado ===== */
+let filas = [], precios = { adulto:0, nino:0 }, filtro = "todos", fotos = null;
+function grupos(){
+  const m = new Map();
+  filas.forEach(f => { if(!m.has(f.grupo_id)) m.set(f.grupo_id, { id:f.grupo_id, grupo:sinComilla(f.grupo), fecha:f.fecha, mensaje:"", comprobante:f.comprobante === "si", personas:[] }); const g = m.get(f.grupo_id);
+    g.personas.push(f); if(f.mensaje) g.mensaje = sinComilla(f.mensaje); });
+  return [...m.values()].map(g => {
+    const van = g.personas.filter(p => p.respuesta !== NO_VA);
+    g.van = van.length; g.falta = van.filter(p => p.respuesta === FALTA).length; g.ya = van.filter(p => p.respuesta === YA).length;
+    return g;
+  }).sort((a, b) => a.fecha < b.fecha ? 1 : -1);
+}
+const tipoEdad = e => EDAD_BEBE.test(e) ? "bebe" : EDAD_NINO.test(e) ? "nino" : "adulto";
+
+function pintarResumen(){
+  const G = grupos(), van = filas.filter(p => p.respuesta !== NO_VA), no = filas.filter(p => p.respuesta === NO_VA);
+  const ad = van.filter(p => tipoEdad(p.edad) === "adulto").length, ni = van.filter(p => tipoEdad(p.edad) === "nino").length, be = van.filter(p => tipoEdad(p.edad) === "bebe").length;
+  const ya = van.filter(p => p.respuesta === YA).length, falta = van.filter(p => p.respuesta === FALTA).length;
+  const gVan = G.filter(g => g.van), comp = gVan.filter(g => g.comprobante).length;
+  const menus = {}; van.forEach(p => { const m = sinComilla(p.menu); if(m && !/^ninguna?$/i.test(m)) menus[m] = (menus[m] || 0) + 1; });
+  const menuTxt = Object.keys(menus).length ? Object.entries(menus).map(([m, n]) => `${n} ${m.replace(/ \(.*\)/, "").toLowerCase()}`).join(" · ") : "Ninguno todavía";
+  const total = ad * precios.adulto + ni * precios.nino;
+  $("#tiles").innerHTML = `
+    <div class="tile destacado"><span class="k">Van</span><span class="v">${van.length}</span><span class="s">${ad} adultos · ${ni} de 3 a 8 · ${be} menores de 3</span></div>
+    <div class="tile"><span class="k">Transferencias</span><span class="v">${ya}<span class="s"> ya transfirieron</span></span><span class="s">${falta} ${falta === 1 ? "persona dice" : "personas dicen"} que todavía no</span></div>
+    <div class="tile"><span class="k">Comprobantes recibidos</span><span class="v">${comp}<span class="s"> de ${gVan.length}</span></span><span class="s">Familias o grupos que van</span></div>
+    ${precios.adulto ? `<div class="tile"><span class="k">Total de cubiertos</span><span class="v">${plata(total)}</span><span class="s">${ad} × ${plata(precios.adulto)}${ni ? ` + ${ni} × ${plata(precios.nino)}` : ""}</span></div>` : ""}
+    <div class="tile"><span class="k">Menús especiales</span><span class="v">${Object.values(menus).reduce((a, b) => a + b, 0)}</span><span class="s">${esc(menuTxt)}</span></div>
+    <div class="tile"><span class="k">No van</span><span class="v">${no.length}</span><span class="s">${G.length} ${G.length === 1 ? "respuesta" : "respuestas"} en total</span></div>`;
+}
+
+function pasaFiltro(g){
+  const q = $("#buscar").value.trim().toLowerCase();
+  if(q && !(g.grupo + " " + g.personas.map(p => p.nombre + " " + p.apellido).join(" ")).toLowerCase().includes(q)) return false;
+  if(filtro === "van") return g.van > 0;
+  if(filtro === "no") return g.van === 0;
+  if(filtro === "falta") return g.falta > 0;
+  if(filtro === "sincomp") return g.van > 0 && !g.comprobante;
+  return true;
+}
+const fechaCorta = iso => { try{ return new Date(iso).toLocaleDateString("es-AR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }); }catch(e){ return ""; } };
+
+function pintarGrupos(){
+  const G = grupos(), V = G.filter(pasaFiltro);
+  $("#cntGrupos").textContent = G.length;
+  $("#grupos").innerHTML = V.length ? V.map(g => `
+    <article class="grupo">
+      <div class="g-cab"><h3>${esc(g.grupo)}</h3><time>${esc(fechaCorta(g.fecha))}</time></div>
+      <ul class="personas">${g.personas.map(p => {
+        const cls = p.respuesta === NO_VA ? "no" : p.respuesta === FALTA ? "falta" : "ya";
+        const txt = p.respuesta === NO_VA ? "No va" : p.respuesta === FALTA ? "Falta transferir" : "Ya transfirió";
+        const menu = sinComilla(p.menu); const extra = [sinComilla(p.edad), menu && !/^ninguna?$/i.test(menu) ? "Menú: " + menu : ""].filter(Boolean).join(" · ");
+        return `<li><span class="n">${esc(sinComilla(p.nombre))} ${esc(sinComilla(p.apellido))}</span><span class="est ${cls}">${txt}</span>${extra ? `<span class="d">${esc(extra)}</span>` : ""}</li>`;
+      }).join("")}</ul>
+      ${g.mensaje ? `<p class="msg">“${esc(g.mensaje)}”</p>` : ""}
+      <div class="g-pie">
+        ${g.van ? `<label class="check"><input type="checkbox" data-comp="${esc(g.id)}"${g.comprobante ? " checked" : ""}> Comprobante recibido</label>` : `<span class="muted" style="font-size:.88rem">No van</span>`}
+        <button class="btn chico peligro" type="button" data-borrar="${esc(g.id)}">Borrar</button>
+      </div>
+    </article>`).join("") : `<p class="vacio">${G.length ? "No hay respuestas con este filtro." : "Todavía no llegó ninguna confirmación."}</p>`;
+}
+
+function pintarMensajes(){
+  const M = grupos().filter(g => g.mensaje);
+  $("#cntMsg").textContent = M.length;
+  $("#mensajes").innerHTML = M.length ? M.map(g => `<div class="mensaje"><p>“${esc(g.mensaje)}”</p><small>${esc(g.grupo)} · ${esc(fechaCorta(g.fecha))}</small></div>`).join("") : `<p class="vacio">Todavía no hay mensajes.</p>`;
+}
+
+async function pintarFotos(){
+  if(fotos === null){
+    $("#fotosInfo").textContent = "Cargando fotos…";
+    try{ fotos = await Conexion.pedir({ accion:"fotos" }); }catch(e){ $("#fotosInfo").textContent = e.message; return; }
+  }
+  const F = fotos.fotos || [];
+  $("#cntFotos").textContent = F.length || "";
+  $("#fotosInfo").innerHTML = fotos.demo ? "En el modo de ejemplo no hay fotos. Con la planilla conectada, acá aparecen las que suban los invitados."
+    : F.length ? `${F.length} ${F.length === 1 ? "foto" : "fotos"} subidas por los invitados.${fotos.carpeta ? ` <a href="${esc(fotos.carpeta)}" target="_blank" rel="noopener">Abrir la carpeta en Google Drive</a> para descargarlas.` : ""}`
+    : "Todavía no subieron fotos.";
+  $("#galeria").innerHTML = F.map(f => `<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view" title="${esc(f.autor || "")}"><img loading="lazy" alt="Foto${f.autor ? " de " + esc(f.autor) : ""}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w400"></a>`).join("");
+}
+
+function pintarTodo(){ pintarResumen(); pintarGrupos(); pintarMensajes(); }
+
+async function cargar(){
+  $("#modo").textContent = Conexion.real ? "Conectado" : "Ejemplo"; $("#modo").classList.toggle("real", Conexion.real);
+  $("#btnLink").hidden = !Conexion.real;
+  $("#btnActualizar").disabled = true;
+  try{
+    const j = await Conexion.pedir({ accion:"grupos" });
+    filas = j.filas || []; precios = j.precios || precios;
+    if(j.evento && j.evento.nombre) $("#evNombre").textContent = j.evento.nombre.replace(/^Casamiento de /i, "");
+    pintarTodo(); fotos = null;
+    if(!$("#pane-fotos").hidden) pintarFotos();
+  }catch(e){ mostrarConexion(e.message); }
+  finally{ $("#btnActualizar").disabled = false; }
+}
+
+function mostrarConexion(error){
+  const c = $("#conexion"); c.hidden = false;
+  $("#cfgUrl").value = cfg.url; $("#cfgClave").value = cfg.clave;
+  const a = $("#cfgAviso"); a.hidden = !error; a.className = "aviso"; a.textContent = error || "";
+}
+
+/* ===== Acciones ===== */
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+$("#grupos").addEventListener("change", async e => {
+  const id = e.target.dataset && e.target.dataset.comp; if(!id) return;
+  const valor = e.target.checked ? "si" : ""; e.target.disabled = true;
+  try{ await Conexion.pedir({ accion:"comprobante", grupo_id:id, valor }); filas.forEach(f => { if(f.grupo_id === id) f.comprobante = valor; }); pintarResumen(); toast(valor ? "Marcado: comprobante recibido" : "Desmarcado"); }
+  catch(x){ e.target.checked = !e.target.checked; toast(x.message); }
+  finally{ e.target.disabled = false; if(filtro === "sincomp") pintarGrupos(); }
+});
+$("#grupos").addEventListener("click", async e => {
+  const b = e.target.closest("[data-borrar]"); if(!b) return;
+  const id = b.dataset.borrar;
+  if(b.dataset.seguro !== "1"){ b.dataset.seguro = "1"; b.textContent = "¿Seguro? Tocá de nuevo"; setTimeout(() => { if(b.isConnected){ b.dataset.seguro = ""; b.textContent = "Borrar"; } }, 4000); return; }
+  b.disabled = true;
+  try{ await Conexion.pedir({ accion:"borrarGrupo", grupo_id:id }); filas = filas.filter(f => f.grupo_id !== id); pintarTodo(); toast("Respuesta borrada"); }
+  catch(x){ toast(x.message); b.disabled = false; }
+});
+$("#filtros").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if(!b) return; filtro = b.dataset.f; document.querySelectorAll("#filtros .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b))); pintarGrupos(); });
+$("#buscar").addEventListener("input", pintarGrupos);
+
+document.querySelectorAll(".tabs [role=tab]").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tabs [role=tab]").forEach(x => { const on = x === t; x.setAttribute("aria-selected", String(on)); $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+  if(t.id === "tab-fotos") pintarFotos();
+}));
+
+$("#btnActualizar").addEventListener("click", cargar);
+$("#btnConexion").addEventListener("click", () => { const c = $("#conexion"); if(c.hidden) mostrarConexion(); else c.hidden = true; });
+$("#btnConectar").addEventListener("click", async () => {
+  const url = $("#cfgUrl").value.trim(), clave = $("#cfgClave").value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(url)){ mostrarConexion("La dirección tiene que empezar con https://script.google.com y terminar en /exec."); return; }
+  if(!clave){ mostrarConexion("Falta la clave del panel. Está en la hoja Config de la planilla."); return; }
+  const previo = Object.assign({}, cfg); cfg = { url, clave };
+  try{ await Conexion.pedir({ accion:"grupos" }); }catch(e){ cfg = previo; mostrarConexion(e.message); return; }
+  guardarCfg(); $("#conexion").hidden = true; toast("Conectado a la planilla"); cargar();
+});
+$("#btnDemo").addEventListener("click", () => { cfg = { url:"", clave:"" }; guardarCfg(); $("#conexion").hidden = true; cargar(); });
+$("#btnLink").addEventListener("click", () => {
+  const link = location.origin + location.pathname + "#u=" + encodeURIComponent(cfg.url) + "&k=" + encodeURIComponent(cfg.clave);
+  const ok = () => toast("Link copiado: con ese link se entra directo, sin cargar nada. Pasáselo solo a los novios.");
+  try{ navigator.clipboard.writeText(link).then(ok, () => prompt("Copiá este link:", link)); }catch(e){ prompt("Copiá este link:", link); }
+});
+
+/* Excel: una fila por persona (CSV con ; para que Excel en español lo abra en columnas) */
+$("#btnExcel").addEventListener("click", () => {
+  const cols = [["Grupo","grupo"],["Nombre","nombre"],["Apellido","apellido"],["Edad","edad"],["Menú","menu"],["Respuesta","respuesta"],["Comprobante","comprobante"],["Mensaje","mensaje"],["Fecha","fecha"]];
+  const celda = v => { let s = sinComilla(v).replace(/\r?\n/g, " "); if(/^[=+\-@]/.test(s)) s = "'" + s; return /[";]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lineas = [cols.map(c => c[0]).join(";")].concat(filas.map(f => cols.map(([, k]) => k === "fecha" ? fechaCorta(f.fecha) : k === "comprobante" ? (f.comprobante === "si" ? "Recibido" : "") : celda(f[k])).join(";")));
+  const blob = new Blob(["﻿" + lineas.join("\r\n")], { type:"text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "confirmaciones.csv"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Descargando confirmaciones.csv (se abre con Excel)");
+});
+
+leerCfg();
+cargar();
+</script>
+</body>
+</html>
