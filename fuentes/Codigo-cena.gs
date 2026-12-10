@@ -114,6 +114,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Invitación')
     .addItem('Mandarme una prueba', 'enviarPrueba')
     .addItem('Enviar a los que faltan', 'enviarFaltantes')
+    .addItem('Mandar recordatorio a los que no contestaron', 'enviarRecordatorio')
     .addSeparator()
     .addItem('Cargar lista inicial de invitados', 'cargarInvitados')
     .addToUi();
@@ -130,9 +131,10 @@ function cargarInvitados() {
   Logger.log(filas.length + ' invitados cargados.');
 }
 
-function cuerpoMail(nombre) {
+function cuerpoMail(nombre, aviso) {
   const link = linkDe(nombre);
   return '<div style="background:#0C1120;padding:28px 12px;font-family:Arial,Helvetica,sans-serif">'
+    + (aviso ? '<p style="max-width:520px;margin:0 auto 14px;text-align:center;font-size:14px;line-height:1.5;color:#E0C27A">' + aviso + '</p>' : '')
     + '<div style="max-width:520px;margin:0 auto;background:#151C30;border:1px solid #3a3520;border-radius:14px;padding:30px 24px;text-align:center;color:#F5EFE2">'
     + '<img src="' + LOGO + '" width="120" alt="La Federación" style="display:block;margin:0 auto 18px">'
     + '<p style="margin:0 0 6px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#B5B0A4">Hola ' + esc(nombre) + '</p>'
@@ -154,8 +156,10 @@ function textoMail(nombre) {
 }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-function mandar(para, nombre) {
-  MailApp.sendEmail({ to: para, subject: ASUNTO, htmlBody: cuerpoMail(nombre), body: textoMail(nombre), name: 'Federación de Bomberos Voluntarios PBA' });
+function mandar(para, nombre, recordatorio) {
+  const aviso = recordatorio ? 'Todavía no recibimos tu respuesta. ¿Nos confirmás si venís? Así podemos organizar las mesas y el hospedaje.' : '';
+  MailApp.sendEmail({ to: para, subject: (recordatorio ? 'Recordatorio · ' : '') + ASUNTO, htmlBody: cuerpoMail(nombre, aviso),
+    body: (aviso ? aviso + '\n\n' : '') + textoMail(nombre), name: 'Federación de Bomberos Voluntarios PBA' });
 }
 
 function enviarPrueba() {
@@ -228,3 +232,31 @@ function subirFoto(p) {
 
 /* Ejecutar una vez desde el editor: da el permiso de Google Drive y crea la carpeta del álbum. */
 function autorizarAlbum() { Logger.log('Carpeta del álbum: ' + carpetaFotos().getUrl()); }
+
+/* ---------- Recordatorio: reenvía la invitación solo a los invitados de la hoja Invitados que no confirmaron ----------
+ * Se compara por nombre (sin tildes ni mayúsculas) con las confirmaciones y con los acompañantes anotados.
+ * Anota la fecha en la columna "Recordatorio" (H). */
+function normNombre(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+function enviarRecordatorio() {
+  const ui = SpreadsheetApp.getUi();
+  const conf = hoja(H_CONF, COL_CONF).getDataRange().getValues();
+  const ya = {};
+  for (let i = 1; i < conf.length; i++) { ya[normNombre(conf[i][1])] = true; if (conf[i][7]) ya[normNombre(conf[i][7])] = true; }
+  const h = hoja(H_INV, COL_INV);
+  if (h.getRange(1, 8).getValue() !== 'Recordatorio') h.getRange(1, 8).setValue('Recordatorio').setFontWeight('bold');
+  const v = h.getDataRange().getValues();
+  const pend = [];
+  for (let i = 1; i < v.length; i++) if (v[i][0] && String(v[i][1]).indexOf('@') > 0 && !ya[normNombre(v[i][0])]) pend.push(i);
+  if (!pend.length) { ui.alert('Todos los invitados de la lista ya contestaron.'); return; }
+  if (ui.alert('Se va a mandar un recordatorio a ' + pend.length + ' invitados que todavía no contestaron. ¿Seguimos?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  let ok = 0; const errores = [];
+  pend.forEach(function (i) {
+    const nombre = String(v[i][0]).trim();
+    const mails = [v[i][1]].concat(String(v[i][2] || '').split(/[,;\s]+/)).map(function (m) { return String(m).trim(); })
+      .filter(function (m, k, a) { return m.indexOf('@') > 0 && a.indexOf(m) === k; });
+    try { mandar(mails.join(','), nombre, true); h.getRange(i + 1, 8).setValue(new Date()); ok++; }
+    catch (e) { errores.push(nombre + ': ' + e.message); }
+  });
+  ui.alert('Recordatorios enviados: ' + ok + (errores.length ? '\nCon error: ' + errores.length + '\n' + errores.join('\n') : '') + '\nMails que quedan hoy: ' + MailApp.getRemainingDailyQuota());
+}
