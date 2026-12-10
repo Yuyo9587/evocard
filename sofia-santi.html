@@ -192,6 +192,16 @@ form .btn{width:100%}
 .firma{font-weight:300;font-size:2.1rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dorado);line-height:1.25;margin-block:20px}
 .firma span{display:block;font-size:.5em;margin-block:4px}
 
+.aviso-fecha{max-width:40ch;margin-top:12px}
+.aviso-fecha strong{color:var(--dorado);font-weight:600}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.botones .btn{margin-top:0}
+.faq-btns{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 18px}
+/* Visor de la guía de acceso */
+.visor{position:fixed;inset:0;z-index:60;background:rgba(40,32,22,.82);display:grid;place-items:center;padding:16px}
+.visor-caja{background:var(--fondo);max-width:min(640px,100%);max-height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:4px;overflow:hidden}
+.visor-caja img{width:100%;height:100%;object-fit:contain;background:#fff;max-height:calc(100vh - 110px)}
+.visor-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px}
 /* Botón música y franja de borrador */
 #musica{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:45;width:48px;height:48px;border-radius:50%;border:0;background:var(--verde);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -8px rgba(60,45,25,.55)}
 #musica svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6}
@@ -276,7 +286,8 @@ form .btn{width:100%}
             <a class="btn chico" target="_blank" rel="noopener" href="https://maps.app.goo.gl/cY1UTsMMpRbtRiCV8">Cómo llegar</a></div></li>
           <li><span class="circulo"><svg viewBox="0 0 24 24"><path d="M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v7M8 21h8"/></svg></span>
             <div><h3>¡Fiesta!</h3><p>Quinta Los Eucaliptos · Gral. J. Balcarce 18, General Rodríguez</p><p class="hora">17:00 hs</p>
-            <a class="btn chico" target="_blank" rel="noopener" href="https://maps.app.goo.gl/ETqBrqJrHur4fbsr6">Cómo llegar</a></div></li>
+            <div class="botones"><a class="btn chico" target="_blank" rel="noopener" href="https://maps.app.goo.gl/ETqBrqJrHur4fbsr6">Cómo llegar</a>
+            <button class="btn chico linea" type="button" data-guia>Guía de acceso</button></div></div></li>
           <li><span class="circulo"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 6 9 9 0 1 1-9-6z"/></svg></span>
             <div><h3>Cierre</h3><p class="hora">01:00 hs</p></div></li>
         </ol>
@@ -315,6 +326,11 @@ form .btn{width:100%}
         <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el 31 de enero inclusive.</p></details>
         <details><summary>¿Cómo confirmo mi asistencia?</summary><p>Completando el formulario de "Confirmá tu asistencia" y enviándonos el comprobante del valor del cubierto. Con eso tu lugar queda confirmado.</p></details>
         <details><summary>¿Quiénes están invitados?</summary><p>La invitación es parte de nuestro regalo: quien se sume tiene que estar incluido en la invitación y abonar su cubierto.</p></details>
+        <details><summary>¿Hay opciones para personas con restricciones alimentarias?</summary><p>¡Sí! Al confirmar tu asistencia, seleccioná la opción correspondiente. Si necesitás hacer alguna aclaración adicional, podés dejarla escrita en el mensaje para los novios.</p></details>
+        <details><summary>¿A qué hora debemos llegar?</summary><p>La ceremonia en la iglesia será a las 15:00 h. Luego, los esperamos en la quinta, cuyo ingreso estará habilitado a partir de las 17:00 h.</p></details>
+        <details><summary>¿Cómo llegar a la quinta?</summary><p>Tienen que bajar en el km 51 del Acceso Oeste y seguir las indicaciones del mapa que les dejamos acá para que puedan llegar fácilmente.</p>
+          <p class="faq-btns"><button class="btn chico linea" type="button" data-guia>Ver guía de acceso</button>
+          <a class="btn chico" href="fotos/sofia-santi/guia-acceso.jpg" download="Guia de acceso - Quinta Los Eucaliptos.jpg">Descargar guía de acceso</a></p></details>
         <details><summary>¿Hay estacionamiento?</summary><p>Sí, el salón tiene estacionamiento propio y sin cargo.</p></details>
         <details><summary>¿Hasta qué hora es la fiesta?</summary><p>Hasta la 1 de la mañana.</p></details>
         <details><summary>¿Qué pasa si llueve?</summary><p>No hay problema: todo se hace bajo techo.</p></details>
@@ -354,7 +370,7 @@ form .btn{width:100%}
     <div class="wrap">
       <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
       <h2 class="tit">Confirmá tu asistencia</h2>
-      <p class="bajada">Hasta el 31 de enero</p>
+      <p class="texto aviso-fecha">Para poder organizar todo de la mejor manera, si no recibimos tu confirmación de asistencia <strong>antes del 31 de enero</strong>, daremos por hecho que no podrás acompañarnos. ¡Esperamos compartir este momento tan especial con vos!</p>
       <div id="rsvpCaja">
         <form id="rsvp" novalidate>
           <div class="campo">
@@ -419,6 +435,17 @@ form .btn{width:100%}
     <div class="raya"></div>
   </section>
 </main>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Guía de acceso a la quinta" hidden>
+  <div class="visor-caja">
+    <img src="fotos/sofia-santi/guia-acceso.jpg" alt="Mapa: bajar en la salida 51 del Acceso Oeste, tomar Av. Italia y Av. 25 de Mayo, doblar por Corrientes y luego por Carlos de Alvear hasta Gral. J. Balcarce, Quinta Los Eucaliptos" loading="lazy">
+    <div class="visor-btns">
+      <a class="btn chico" href="fotos/sofia-santi/guia-acceso.jpg" download="Guia de acceso - Quinta Los Eucaliptos.jpg">Descargar</a>
+      <a class="btn chico linea" target="_blank" rel="noopener" href="https://maps.app.goo.gl/ETqBrqJrHur4fbsr6">Abrir en Google Maps</a>
+      <button class="btn chico linea" type="button" id="visorCerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
 
 <div class="franja" id="franja">Borrador · las confirmaciones todavía son de prueba</div>
 
@@ -582,6 +609,17 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
 }));
 if(INV.comprobante) $("#linkComprobante").href = INV.comprobante;
 else $("#linkComprobante").addEventListener("click", e => { e.preventDefault(); $("#linkComprobante").textContent = "Acá va el link para el comprobante"; });
+
+/* Guía de acceso: se abre en grande y se puede descargar */
+(function(){
+  const v = $("#visor"); let antes = null;
+  const abrir = () => { antes = document.activeElement; v.hidden = false; $("#visorCerrar").focus(); };
+  const cerrar = () => { v.hidden = true; if(antes) antes.focus(); };
+  document.querySelectorAll("[data-guia]").forEach(b => b.addEventListener("click", abrir));
+  $("#visorCerrar").addEventListener("click", cerrar);
+  v.addEventListener("click", e => { if(e.target === v) cerrar(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !v.hidden) cerrar(); });
+})();
 
 /* ===== Confirmación: genérica, persona por persona ===== */
 const RESPUESTAS = ["Confirmo y ya transferí", "Confirmo y ahora transfiero", "No podré asistir"];
