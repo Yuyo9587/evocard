@@ -221,8 +221,8 @@ footer .escudo{width:120px;margin-top:14px}
         <a target="_blank" rel="noopener" href="https://maps.app.goo.gl/oRgBhJ6Lrt8aehHN7">Cómo llegar</a>
       </div>
       <div class="datos-utiles">
-        <div><b>Acompañante</b><span>La invitación es para vos y una persona más. Avisanos al confirmar.</span></div>
-        <div><b>Hospedaje</b><span>Si necesitás alojamiento esa noche, indicalo al confirmar y te reservamos lugar en uno de los hoteles.</span></div>
+        <div><b>Acompañante</b><span>La invitación es para vos y una persona más.</span></div>
+        <div><b>Hospedaje</b><span>Quienes pidieron hospedaje al confirmar tienen lugar en uno de los hoteles.</span></div>
       </div>
     </div>
   </section>
@@ -259,10 +259,11 @@ footer .escudo{width:120px;margin-top:14px}
   <section id="confirmar">
     <div class="wrap">
       <span class="lab">Asistencia</span>
-      <h2>¿Nos acompañás?</h2>
-      <p class="sub" id="lugares">Confirmá tu asistencia para que podamos organizar las mesas y el hospedaje.</p>
+      <h2>Inscripción cerrada</h2>
+      <p class="sub" id="lugares">Ya cerramos la confirmación de asistencia. ¡Gracias a todos los que respondieron!</p>
       <div class="card" id="rsvpCard">
-        <form id="rsvp" novalidate>
+        <div class="gracias"><h3>¡Nos vemos el sábado!</h3><p>Si ya confirmaste, no tenés que hacer nada más. Si pediste hospedaje, te vamos a avisar en cuál de los hoteles quedaste.</p><p class="fine">Ante cualquier cambio o consulta, comunicate con la Federación.</p></div>
+        <form id="rsvp" novalidate hidden>
           <div class="campo" id="campoNombre">
             <label for="nombreInv">Tu nombre y apellido</label>
             <input type="text" id="nombreInv" maxlength="80" autocomplete="name">
@@ -310,7 +311,7 @@ footer .escudo{width:120px;margin-top:14px}
           <button class="btn" type="submit">Enviar confirmación</button>
         </form>
       </div>
-      <p class="fine" id="finePersonal">Si después cambia algo, podés volver a confirmar con el mismo nombre y se actualiza.</p>
+      <p class="fine" id="finePersonal" hidden>Si después cambia algo, podés volver a confirmar con el mismo nombre y se actualiza.</p>
     </div>
   </section>
 </main>
@@ -601,6 +602,7 @@ $("#rsvp").addEventListener("submit", async e => {
 })();
 /* ===== Confirmación de la cena: sin link personal, cada uno completa sus datos ===== */
 const PLANILLA = "https://script.google.com/macros/s/AKfycbzArGCP5039Cz5DYVp2x0MlalYZIXTOuLe6k_MuO_kfyexb81nS2LKcoMXpEGZafqpq/exec";
+const CERRADA = true;   /* inscripción cerrada: no se manda nada */
 INV.planilla = PLANILLA;   /* lo usa el álbum de fotos */
 const $$ = s => [...document.querySelectorAll(s)];
 const marcado = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || "";
@@ -624,6 +626,7 @@ iniciarInvitado = function(){
 document.addEventListener("submit", async e => {
   if(e.target.id !== "rsvp") return;
   e.preventDefault(); e.stopImmediatePropagation();
+  if(CERRADA) return;
   const err = $("#rsvpErr"), v = id => ($("#" + id).value || "").trim();
   const asiste = marcado("asiste"), acomp = marcado("acomp") === "si", hosp = marcado("hosp");
   const falta = (msg, id) => { err.textContent = msg; if(id) $("#" + id).focus(); };

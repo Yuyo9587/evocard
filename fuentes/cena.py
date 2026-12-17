@@ -17,6 +17,7 @@ MAPA_LINK = "https://maps.app.goo.gl/oRgBhJ6Lrt8aehHN7"   # link de Google Maps 
 FECHA_LARGA = "Sábado 19 de diciembre"
 FECHA_CORTA = "Sáb 19 · 12 · 2026"
 HORA = "21:00"
+INSCRIPCION_CERRADA = True   # True = ya no se puede confirmar (el álbum de fotos sigue andando)
 HOTELES = [
   ("Hotel Claus", "Laprida 431, Salto", "Hotel Claus, Laprida 431, Salto, Buenos Aires"),
   ("Hotel Río", "Av. Costanera y Ruta 32, Salto", "Hotel Río, Av. Costanera y Ruta 32, Salto, Buenos Aires"),
@@ -158,8 +159,21 @@ cuerpo = f"""<main>
   <img class="escudo" src="{LOGO}" alt="La Federación">
 </footer>"""
 
+if INSCRIPCION_CERRADA:
+    cuerpo = (cuerpo
+      .replace("<h2>¿Nos acompañás?</h2>", "<h2>Inscripción cerrada</h2>")
+      .replace('<p class="sub" id="lugares">Confirmá tu asistencia para que podamos organizar las mesas y el hospedaje.</p>',
+               '<p class="sub" id="lugares">Ya cerramos la confirmación de asistencia. ¡Gracias a todos los que respondieron!</p>')
+      .replace('<form id="rsvp" novalidate>',
+               '<div class="gracias"><h3>¡Nos vemos el sábado!</h3><p>Si ya confirmaste, no tenés que hacer nada más. Si pediste hospedaje, te vamos a avisar en cuál de los hoteles quedaste.</p><p class="fine">Ante cualquier cambio o consulta, comunicate con la Federación.</p></div>\n        <form id="rsvp" novalidate hidden>')
+      .replace('<p class="fine" id="finePersonal">', '<p class="fine" id="finePersonal" hidden>')
+      .replace("La invitación es para vos y una persona más. Avisanos al confirmar.", "La invitación es para vos y una persona más.")
+      .replace("Si necesitás alojamiento esa noche, indicalo al confirmar y te reservamos lugar en uno de los hoteles.", "Quienes pidieron hospedaje al confirmar tienen lugar en uno de los hoteles.")
+      .replace("Si pediste hospedaje, te vamos a avisar en cuál quedaste asignado.", "Si pediste hospedaje, te vamos a avisar en cuál quedaste asignado."))
+
 extra_js = r"""/* ===== Confirmación de la cena: sin link personal, cada uno completa sus datos ===== */
 const PLANILLA = "__PLANILLA__";
+const CERRADA = __CERRADA__;   /* inscripción cerrada: no se manda nada */
 INV.planilla = PLANILLA;   /* lo usa el álbum de fotos */
 const $$ = s => [...document.querySelectorAll(s)];
 const marcado = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || "";
@@ -183,6 +197,7 @@ iniciarInvitado = function(){
 document.addEventListener("submit", async e => {
   if(e.target.id !== "rsvp") return;
   e.preventDefault(); e.stopImmediatePropagation();
+  if(CERRADA) return;
   const err = $("#rsvpErr"), v = id => ($("#" + id).value || "").trim();
   const asiste = marcado("asiste"), acomp = marcado("acomp") === "si", hosp = marcado("hosp");
   const falta = (msg, id) => { err.textContent = msg; if(id) $("#" + id).focus(); };
@@ -226,7 +241,7 @@ document.addEventListener("submit", async e => {
     + '<p class="fine">Si algo cambia, recargá la página y confirmá de nuevo con el mismo nombre.</p>' + nota + "</div>";
   $("#finePersonal").hidden = true;
 }, true);
-""".replace("__PLANILLA__", PLANILLA)
+""".replace("__PLANILLA__", PLANILLA).replace("__CERRADA__", "true" if INSCRIPCION_CERRADA else "false")
 
 m = dict(
   titulo="Cena de fin de año 2026 · La Federación",
